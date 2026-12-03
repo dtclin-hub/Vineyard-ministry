@@ -1,12 +1,16 @@
 ---
 import songData from '../data/songs.json';
+import { sheetInfo } from '../data/sheets';
 
 interface Props {
   limit?: number;
 }
 
 const { limit } = Astro.props;
-const songs = limit ? songData.songs.slice(0, limit) : songData.songs;
+const songs = (limit ? songData.songs.slice(0, limit) : songData.songs).map((song) => ({
+  ...song,
+  sheetFile: sheetInfo(song),
+}));
 ---
 
 <ul class="song-grid">
@@ -19,6 +23,9 @@ const songs = limit ? songData.songs.slice(0, limit) : songData.songs;
         rel="noopener"
         data-song-id={song.id}
         data-song-name={song.title}
+        data-sheet-href={song.sheetFile?.href}
+        data-sheet-file={song.sheetFile?.fileName}
+        data-sheet-size={song.sheetFile?.size}
       >
         <span class="song-thumb">
           <img
@@ -37,6 +44,7 @@ const songs = limit ? songData.songs.slice(0, limit) : songData.songs;
           <strong>《{song.title}》</strong>
           {song.titleEn && <span class="song-en">{song.titleEn}</span>}
           {song.subtitle && <span class="song-sub">{song.subtitle}</span>}
+          {song.sheetFile && <span class="song-sheet-tag">附敬拜譜</span>}
         </span>
       </a>
     </li>
@@ -50,6 +58,8 @@ const songs = limit ? songData.songs.slice(0, limit) : songData.songs;
     const frame = player.querySelector<HTMLIFrameElement>('[data-song-frame]');
     const title = player.querySelector<HTMLElement>('[data-song-title]');
     const link = player.querySelector<HTMLAnchorElement>('[data-song-link]');
+    const sheet = player.querySelector<HTMLAnchorElement>('[data-sheet-link]');
+    const sheetMeta = player.querySelector<HTMLElement>('[data-sheet-meta]');
     document.querySelectorAll<HTMLAnchorElement>('[data-song-id]').forEach((card) => {
       card.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -60,6 +70,16 @@ const songs = limit ? songData.songs.slice(0, limit) : songData.songs;
         frame.title = `《${card.dataset.songName}》葡萄園原創詩歌`;
         if (title) title.textContent = `《${card.dataset.songName}》`;
         if (link) link.href = card.href;
+        // 有敬拜譜的歌才顯示下載連結
+        if (sheet) {
+          const { sheetHref, sheetFile, sheetSize } = card.dataset;
+          sheet.hidden = !sheetHref;
+          if (sheetHref) {
+            sheet.href = sheetHref;
+            sheet.download = sheetFile ?? '';
+            if (sheetMeta) sheetMeta.textContent = sheetSize ? `PDF · ${sheetSize}` : "PDF";
+          }
+        }
         document.querySelectorAll('[data-song-id][aria-current]').forEach((el) => el.removeAttribute('aria-current'));
         card.setAttribute('aria-current', 'true');
         player.scrollIntoView({ behavior: 'smooth', block: 'center' });
