@@ -1,0 +1,38 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "kept sequence, recomposed",
+  "theme": "brand",
+  "axes": "light/roman-serif/chromatic-plum",
+  "hero": "Stage",
+  "nav": "three-part bar",
+  "footer": "mast",
+  "imagery": "photo + song covers",
+  "photos": [
+   "Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg"
+  ],
+  "entry": "none",
+  "fingerprint": "rows/grid/band/steps/rows/band",
+  "sections": [
+   "hero",
+   "rows",
+   "grid",
+   "band",
+   "steps",
+   "rows",
+   "band",
+   "footer"
+  ],
+  "signature": "the vine photograph under John 15:5",
+  "waived": [
+   "8",
+   "44c",
+   "79",
+   "83"
+  ],
+  "prompt": "a small Chinese-speaking church in Brisbane",
+  "date": "2026-12-07"
+ }
+]

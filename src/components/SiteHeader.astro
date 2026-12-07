@@ -16,19 +16,25 @@ const firstGathering = site.gatherings[0];
 
 <header class="site-header">
   <a class="skip-link" href="#main-content">跳到主要內容</a>
-  <div class="header-inner">
+  <div class="container header-inner">
     <a class="brand" href="/" aria-label={`${site.name} 首頁`}>
       <Image src={logo} alt="" width={112} height={112} class="brand-logo" loading="eager" />
-      <span>
+      <span class="brand-name">
         <strong>{site.name}</strong>
         <small>{site.nameEn}</small>
       </span>
     </a>
 
-    <nav aria-label="主要導覽">
-      <ul>
+    <nav class="site-nav" aria-label="主要導覽">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"></path></svg>
+        <span>選單</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
         {navItems.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
+          <li>
+            <a href={item.href} aria-current={item.href === currentPath ? 'page' : undefined}>{item.label}</a>
+          </li>
         ))}
       </ul>
     </nav>
@@ -41,9 +47,18 @@ const firstGathering = site.gatherings[0];
     )}
   </div>
   {currentPath.startsWith('/ministries/') && (
-    <div class="service-ribbon">
-      <a href="/#ministries">← 所有事工</a>
-      <span>{site.nameEn}</span>
-    </div>
+    <nav class="service-ribbon" aria-label="麵包屑">
+      <div class="container">
+        <a href="/#ministries">所有事工</a>
+      </div>
+    </nav>
   )}
 </header>
+
+<script>
+  // 窄螢幕時選單是 popover：點同一頁的錨點連結後把選單收起來
+  const menu = document.getElementById('site-menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+  });
+</script>

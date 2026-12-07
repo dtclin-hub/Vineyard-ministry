@@ -32,41 +32,46 @@ const pageSchema = {
   description={ministry.data.seoDescription}
   schema={pageSchema}
 >
-  <section class="service-hero section-shell">
-    <div class="service-hero-copy">
-      <p class="eyebrow">{ministry.data.eyebrow}</p>
-      <h1>{ministry.data.title}</h1>
-      <p class="hero-lede">{ministry.data.description}</p>
-      <div class="service-meta">
-        <div><span>聚會時間</span><strong>{ministry.data.when}</strong></div>
-        <div><span>適合對象</span><strong>{ministry.data.forWhom}</strong></div>
+  <section class="service-hero" aria-labelledby="service-title">
+    <div class="container service-hero-grid">
+      <div class="service-hero-copy">
+        <h1 class="service-title" id="service-title">{ministry.data.title}<span class="title-sub">{ministry.data.eyebrow}</span></h1>
+        <p class="lead">{ministry.data.description}</p>
+        <a class="button" href="/#visit">聚會資訊</a>
       </div>
-      <a class="button" href="/#visit">聚會資訊</a>
-    </div>
-    <div class="service-hero-image">
-      <div class="verse-arch">
-        <span class="verse-glyph" aria-hidden="true">{ministry.data.glyph}</span>
-        <blockquote>
-          <p>{ministry.data.verse}</p>
-          <cite>{ministry.data.verseRef}</cite>
-        </blockquote>
-      </div>
+      <span class="service-glyph" aria-hidden="true">{ministry.data.glyph}</span>
     </div>
   </section>
 
-  <section class="service-body section-shell">
-    <article class="prose">
-      <Content />
-    </article>
-    <aside class="service-contact">
-      <p class="eyebrow">還有疑問嗎？</p>
-      <h2>歡迎與我們聊聊。</h2>
-      <p>聚會後歡迎找牧者或同工談談，我們很樂意回答你對信仰或聚會的任何問題。</p>
-      {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-      {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
-    </aside>
+  <section class="verse-band" aria-label="經文">
+    <figure class="container verse-figure">
+      <blockquote>
+        <p>{ministry.data.verse}</p>
+      </blockquote>
+      <figcaption><cite>{ministry.data.verseRef}</cite></figcaption>
+    </figure>
   </section>
 
-  <div class="section-shell"><FaqList items={ministry.data.faqs} title={`關於${ministry.data.shortTitle}`} /></div>
-  <div class="section-shell"><BookingPanel compact title="願神的話語成為你腳前的燈。" /></div>
+  <section class="service-body">
+    <div class="container service-body-grid">
+      <article class="prose">
+        <Content />
+      </article>
+      <aside class="service-aside">
+        <div class="service-contact">
+          <h2>還有疑問嗎？<br />歡迎與我們聊聊。</h2>
+          <p>聚會後歡迎找牧者或同工談談，我們很樂意回答你對信仰或聚會的任何問題。</p>
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
+        </div>
+        <dl class="service-meta">
+          <div><dt>聚會時間</dt><dd>{ministry.data.when}</dd></div>
+          <div><dt>適合對象</dt><dd>{ministry.data.forWhom}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <FaqList items={ministry.data.faqs} title={`關於${ministry.data.shortTitle}`} />
+  <BookingPanel compact title="願神的話語成為你腳前的燈。" />
 </BaseLayout>

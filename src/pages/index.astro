@@ -10,7 +10,7 @@ import SongGrid from '../components/SongGrid.astro';
 import ArrowIcon from '../icons/ArrowIcon.astro';
 import site from '../data/site.json';
 import songData from '../data/songs.json';
-import logo from '../assets/images/logo.png';
+import vine from '../assets/images/vine-grapes.jpg';
 
 const ministries = (await getCollection('ministries')).sort((a, b) => a.data.order - b.data.order);
 
@@ -68,104 +68,107 @@ const faqSchema = {
 ---
 
 <BaseLayout schema={faqSchema}>
-  <section class="hero section-shell">
-    <div class="hero-copy">
-      <p class="eyebrow eyebrow--en">{site.nameEn}</p>
-      <h1 class="hero-title"><span>在基督裡，</span><span>得著新的生命。</span></h1>
-      <p class="hero-lede">{site.description}</p>
-      <div class="hero-actions">
-        <a class="button" href="#visit">聚會資訊 <ArrowIcon /></a>
-        <a class="text-link" href="#beliefs">認識我們的信仰</a>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 class="home-headline" id="hero-title"><span>在基督裡，</span><span>得著新的生命。</span></h1>
+        <p class="lead">{site.description}</p>
+        <div class="actions">
+          <a class="button" href="#visit">聚會資訊 <ArrowIcon /></a>
+          <a class="text-link" href="#beliefs">認識我們的信仰</a>
+        </div>
       </div>
-    </div>
-    <div class="hero-visual">
-      <div class="arch-image">
-        <Image src={logo} alt={`${site.name}標誌：十字架與葡萄枝`} width={600} height={600} loading="eager" />
-      </div>
-      <figure class="paper-note">
-        <span aria-hidden="true">✦</span>
-        <blockquote>
-          <p>我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。</p>
+      <figure class="hero-figure">
+        <div class="hero-photo" data-slot="hero" data-alt="教會聚會、敬拜或弟兄姊妹的照片">
+          <Image
+            src={vine}
+            alt="葡萄枝上成串的葡萄"
+            widths={[480, 720, 960, 1280]}
+            sizes="(max-width: 60rem) 100vw, 40vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <figcaption class="hero-verse">
+          <blockquote>
+            <p>我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。</p>
+          </blockquote>
           <cite>約翰福音 15:5</cite>
-        </blockquote>
+        </figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="beliefs-section section-shell" id="beliefs" aria-labelledby="beliefs-title">
-    <div class="section-intro section-intro--split">
-      <div>
-        <p class="eyebrow">我們的信仰</p>
+  <section class="beliefs-section" id="beliefs" aria-labelledby="beliefs-title">
+    <div class="container">
+      <div class="section-head section-head--split">
         <h2 id="beliefs-title">以聖經為根基，<br />以基督為中心。</h2>
+        <p class="lead">
+          葡萄園事工教會盼望忠心傳講神的話語，高舉耶穌基督的十字架，
+          使人認識福音、回轉歸向神，並在主裡同被建造。
+        </p>
       </div>
-      <p>
-        葡萄園事工教會盼望忠心傳講神的話語，高舉耶穌基督的十字架，
-        使人認識福音、回轉歸向神，並在主裡同被建造。
-      </p>
+      <ol class="belief-rows">
+        {beliefs.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.copy}</p>
+            <cite>{item.ref}</cite>
+          </li>
+        ))}
+      </ol>
     </div>
-    <ol class="belief-grid">
-      {beliefs.map((item, index) => (
-        <li>
-          <span class="belief-index">0{index + 1}</span>
-          <h3>{item.title}</h3>
-          <p>{item.copy}</p>
-          <span class="belief-ref">{item.ref}</span>
-        </li>
-      ))}
-    </ol>
   </section>
 
-  <section class="care-section section-shell" id="ministries" aria-labelledby="ministries-title">
-    <div class="section-intro section-intro--split">
-      <div>
-        <p class="eyebrow">教會事工</p>
+  <section class="ministries-section" id="ministries" aria-labelledby="ministries-title">
+    <div class="container">
+      <div class="section-head section-head--split">
         <h2 id="ministries-title">常在主裡，<br />一同結果子。</h2>
+        <p class="lead">
+          透過敬拜、查經禱告與福音關懷，我們一同在真理上成長，
+          也把基督的愛帶給身邊的人。
+        </p>
       </div>
-      <p>
-        透過敬拜、查經禱告與福音關懷，我們一同在真理上成長，
-        也把基督的愛帶給身邊的人。
-      </p>
-    </div>
-    <div class="service-list">
-      {ministries.map((ministry, index) => (
-        <article class="service-row">
-          <a href={`/ministries/${ministry.id}/`} aria-label={`了解${ministry.data.shortTitle}`}>
-            <span class="service-index">0{index + 1}</span>
-            <div class="service-thumb" aria-hidden="true">
-              <span>{ministry.data.glyph}</span>
-            </div>
-            <div class="service-copy">
+      <div class="ministry-grid">
+        {ministries.map((ministry) => (
+          <article class="ministry-card">
+            <a href={`/ministries/${ministry.id}/`} aria-label={`了解${ministry.data.shortTitle}`}>
+              <span class="ministry-glyph" aria-hidden="true">{ministry.data.glyph}</span>
               <h3>{ministry.data.shortTitle}</h3>
               <p>{ministry.data.summary}</p>
-            </div>
-            <span class="round-arrow"><ArrowIcon /></span>
-          </a>
-        </article>
-      ))}
+              <span class="ministry-go"><ArrowIcon /></span>
+            </a>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="songs-section section-shell" id="songs" aria-labelledby="songs-title">
-    <div class="section-intro section-intro--split">
-      <div>
-        <p class="eyebrow">葡萄園原創詩歌集</p>
-        <h2 id="songs-title">用詩歌，<br />向神獻上讚美。</h2>
+  <section class="songs-section" id="songs" aria-labelledby="songs-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="songs-title">葡萄園原創詩歌集</h2>
+          <p class="lead">用詩歌，向神獻上讚美。</p>
+        </div>
+        <p>
+          「當用詩章、頌詞、靈歌彼此對說，口唱心和地讚美主。」（以弗所書 5:19）
+          這些是葡萄園事工教會創作的福音詩歌，願它們陪伴你敬拜、禱告與默想。
+        </p>
       </div>
-      <p>
-        「當用詩章、頌詞、靈歌彼此對說，口唱心和地讚美主。」（以弗所書 5:19）
-        這些是葡萄園事工教會創作的福音詩歌，願它們陪伴你敬拜、禱告與默想。
-      </p>
-    </div>
-    <SongPlayer />
-    <SongGrid limit={6} />
-    <div class="songs-more">
-      <a class="button" href="/songs/">全部 {songData.songs.length} 首原創詩歌 <ArrowIcon /></a>
-      <a class="text-link" href={songData.channelUrl} target="_blank" rel="noopener">訂閱 YouTube 頻道 ↗</a>
+      <SongPlayer />
+      <SongGrid limit={6} />
+      <div class="actions songs-more">
+        <a class="button" href="/songs/">全部 {songData.songs.length} 首原創詩歌 <ArrowIcon /></a>
+        <a class="text-link" href={songData.channelUrl} target="_blank" rel="noopener">
+          訂閱 YouTube 頻道<span class="visually-hidden">（在新分頁開啟）</span>
+        </a>
+      </div>
     </div>
   </section>
 
   <FirstVisitSteps />
 
-  <div class="section-shell"><FaqList items={faqs} /></div>
-  <div class="section-shell"><BookingPanel /></div>
+  <FaqList items={faqs} />
+  <BookingPanel />
 </BaseLayout>

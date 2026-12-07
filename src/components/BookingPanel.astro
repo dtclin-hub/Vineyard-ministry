@@ -14,23 +14,22 @@ const {
 ---
 
 <section class:list={['booking-panel', { 'booking-panel--compact': compact }]} aria-labelledby="booking-title">
-  <div>
-    <p class="eyebrow">誠摯邀請</p>
+  <div class="container booking-inner">
     <h2 id="booking-title">{title}</h2>
-    <p>
+    <p class="booking-copy">
       無論你是第一次接觸信仰，或是正在尋找屬靈的家，我們都誠心歡迎你。
       「勞苦擔重擔的人可以到我這裡來，我就使你們得安息。」（馬太福音 11:28）
     </p>
-  </div>
-  <div class="booking-actions">
-    <a class="button button--light" href="/#visit">
-      聚會資訊 <ArrowIcon />
-    </a>
-    {site.email && (
-      <a class="phone-link" href={`mailto:${site.email}`}>寫信給我們</a>
-    )}
-    {site.phoneDisplay && (
-      <a class="phone-link" href={`tel:${site.phoneHref}`}>來電 {site.phoneDisplay}</a>
-    )}
+    <div class="actions booking-actions">
+      <a class="button" href="/#visit">
+        聚會資訊 <ArrowIcon />
+      </a>
+      {site.email && (
+        <a class="text-link" href={`mailto:${site.email}`}>寫信給我們</a>
+      )}
+      {site.phoneDisplay && (
+        <a class="text-link" href={`tel:${site.phoneHref}`}>來電 {site.phoneDisplay}</a>
+      )}
+    </div>
   </div>
 </section>
