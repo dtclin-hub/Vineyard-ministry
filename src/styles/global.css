@@ -504,6 +504,7 @@ h3 {
 }
 
 .ministry-glyph {
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: clamp(5.5rem, 9vw, 8.5rem);
   font-weight: 700;
@@ -1083,6 +1084,7 @@ details:not([open])::details-content {
 }
 
 .service-glyph {
+  white-space: nowrap;
   justify-self: end;
   font-family: var(--font-display);
   font-size: clamp(8rem, 16vw, 15rem);
