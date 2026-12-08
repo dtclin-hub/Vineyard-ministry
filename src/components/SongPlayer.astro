@@ -13,6 +13,7 @@ const sheet = song ? sheetInfo(song) : undefined;
 
 {song && (
   <div class="song-player" data-song-player>
+    <div class="song-player-layout">
     <div class="song-player-frame">
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${song.id}?rel=0`}
@@ -25,11 +26,11 @@ const sheet = song ? sheetInfo(song) : undefined;
       ></iframe>
     </div>
     <div class="song-player-caption">
-      <span class="eyebrow">正在播放</span>
+      <span class="now-label">正在播放</span>
       <strong data-song-title>《{song.title}》</strong>
       <div class="song-player-actions">
         <a href={`https://www.youtube.com/watch?v=${song.id}`} target="_blank" rel="noopener" data-song-link>
-          在 YouTube 觀看 ↗
+          在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
         </a>
         <a
           class="sheet-download"
@@ -48,6 +49,7 @@ const sheet = song ? sheetInfo(song) : undefined;
           <span class="sheet-download-meta" data-sheet-meta>{sheet?.size ? `PDF · ${sheet.size}` : "PDF"}</span>
         </a>
       </div>
+    </div>
     </div>
   </div>
 )}

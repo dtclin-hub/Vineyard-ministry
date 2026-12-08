@@ -60,7 +60,7 @@ const churchSchema: Record<string, unknown> = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap"
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -77,45 +77,58 @@ const churchSchema: Record<string, unknown> = {
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="footer-brand">
-        <Image src={logo} alt="" width={144} height={144} class="footer-logo" />
-        <div>
-          <strong>{site.name}</strong>
-          <span class="footer-en">{site.nameEn}</span>
-          <p>{site.tagline}</p>
+      <div class="container footer-inner">
+        <div class="footer-mast">
+          <Image src={logo} alt="" width={144} height={144} class="footer-logo" />
+          <p class="footer-wordmark">
+            <strong>{site.name}</strong>
+            <span class="footer-en">{site.nameEn}</span>
+          </p>
+          <p class="footer-tagline">
+            {site.tagline.split(' · ').map((line) => <span>{line}</span>)}
+          </p>
+        </div>
+        <dl class="footer-facts">
+          <div>
+            <dt>聚會時間</dt>
+            {site.gatherings.map((item) => <dd>{item.name}<br />{item.time}</dd>)}
+          </div>
+          <div>
+            <dt>通訊地址</dt>
+            <dd>
+              {hasAddress ? (
+                <address>
+                  {site.address.street}<br />
+                  {site.address.locality} {site.address.region} {site.address.postalCode}<br />
+                  {site.address.country}
+                </address>
+              ) : (
+                '地點即將公布'
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>聯絡我們</dt>
+            <dd>
+              {hasContact ? (
+                <>
+                  {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
+                  {site.phoneDisplay && site.email && <br />}
+                  {site.email && <a class="footer-email" href={`mailto:${site.email}`}>{site.email}</a>}
+                </>
+              ) : (
+                '聯絡方式即將公布'
+              )}
+            </dd>
+          </div>
+        </dl>
+        <div class="footer-note">
+          <p>© {new Date().getFullYear()} {site.nameEn} {site.name}</p>
+          <p data-credits>
+            照片：<a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a>（CC BY-SA 4.0，Wikimedia Commons）
+          </p>
         </div>
       </div>
-      <div>
-        <p class="footer-label">聚會時間</p>
-        {site.gatherings.map((item) => <p>{item.name}<br />{item.time}</p>)}
-      </div>
-      <div>
-        <p class="footer-label">通訊地址</p>
-        {hasAddress ? (
-          <address>
-            {site.address.street}<br />
-            {site.address.locality} {site.address.region} {site.address.postalCode}<br />
-            {site.address.country}
-          </address>
-        ) : (
-          <p>地點即將公布</p>
-        )}
-      </div>
-      <div>
-        <p class="footer-label">聯絡我們</p>
-        {hasContact ? (
-          <>
-            {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
-            {site.phoneDisplay && site.email && <br />}
-            {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-          </>
-        ) : (
-          <p>聯絡方式即將公布</p>
-        )}
-      </div>
-      <p class="footer-note">
-        © {new Date().getFullYear()} {site.nameEn} · {site.name}
-      </p>
     </footer>
   </body>
 </html>

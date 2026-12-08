@@ -7,7 +7,7 @@ const ministries = defineCollection({
   schema: z.object({
     title: z.string(),
     shortTitle: z.string(),
-    glyph: z.string().max(1),
+    glyph: z.string().max(2),
     eyebrow: z.string(),
     summary: z.string(),
     description: z.string(),

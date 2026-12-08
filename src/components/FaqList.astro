@@ -10,19 +10,15 @@ const { items, title = '你可能想問的問題' } = Astro.props;
 ---
 
 <section class="faq-section" id="faq" aria-labelledby="faq-title">
-  <div class="section-intro">
-    <p class="eyebrow">常見問題</p>
+  <div class="container faq-grid">
     <h2 id="faq-title">{title}</h2>
-  </div>
-  <div class="faq-list">
-    {items.map((item, index) => (
-      <details open={index === 0}>
-        <summary>
-          <span>{item.question}</span>
-          <span class="faq-toggle" aria-hidden="true"></span>
-        </summary>
-        <p>{item.answer}</p>
-      </details>
-    ))}
+    <div class="faq-list">
+      {items.map((item, index) => (
+        <details open={index === 0}>
+          <summary>{item.question}</summary>
+          <p>{item.answer}</p>
+        </details>
+      ))}
+    </div>
   </div>
 </section>
