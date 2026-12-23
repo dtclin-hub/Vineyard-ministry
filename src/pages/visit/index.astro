@@ -1,36 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ChurchFacts from '../../components/ChurchFacts.astro';
+import EmailCopy from '../../components/EmailCopy.astro';
 import FaqList from '../../components/FaqList.astro';
-import FirstVisitSteps from '../../components/FirstVisitSteps.astro';
-import Gatherings from '../../components/Gatherings.astro';
+import NextSteps from '../../components/NextSteps.astro';
 import Scripture from '../../components/Scripture.astro';
 import site from '../../data/site.json';
 import { breadcrumbSchema, faqSchema, visitFaqs } from '../../data/content';
+import { contactHref, hasGathering, noGathering } from '../../data/site';
 ---
 
 <BaseLayout
-  title={`第一次來訪：聚會前你想知道的事 | ${site.name}`}
-  description="第一次來葡萄園事工教會？不需要準備，不是基督徒也歡迎。這裡說明聚會怎麼進行、常見問題，以及如何詢問時間與地點。"
-  schema={[breadcrumbSchema([['首頁', '/'], ['第一次來訪', '/visit/']]), faqSchema(visitFaqs)]}
+  title={`聯絡我們：信仰問題、代禱與常見問題 | ${site.name}`}
+  description={`${site.name}是${site.city}的獨立教會，使用${site.language}。${hasGathering ? '' : `${noGathering}，`}歡迎寫信詢問信仰問題或提出代禱，也可以在線上聽詩歌、下載敬拜譜。`}
+  schema={[breadcrumbSchema([['首頁', '/'], ['聯絡我們', '/visit/']]), faqSchema(visitFaqs)]}
 >
   <section class="page-hero field" aria-labelledby="page-title">
     <div class="container">
-      <Breadcrumb items={[['首頁', '/']]} current="第一次來訪" />
+      <Breadcrumb items={[['首頁', '/']]} current="聯絡我們" />
       <div class="split-head">
         <div>
-          <h1 id="page-title">第一次來？<br />很期待認識你。</h1>
-          <p class="lead">不是基督徒也歡迎，不需要準備什麼，也不用先認識誰。</p>
+          <h1 id="page-title">想認識我們？<br />寫封信來吧。</h1>
+          <p class="lead">信仰上的問題、需要代禱的事，都可以寫信告訴我們。不是基督徒也歡迎。</p>
         </div>
-        <Gatherings />
+        <div class="gathering">
+          <ChurchFacts />
+          <a class="button" href={contactHref}>寫信給我們</a>
+          <EmailCopy />
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="steps-title">
+  <section class="section" aria-labelledby="next-title">
     <div class="container">
-      <h2 id="steps-title">來到這裡，會是這樣</h2>
-      <FirstVisitSteps />
+      <h2 id="next-title">現在就可以開始</h2>
+      <NextSteps />
     </div>
   </section>
 

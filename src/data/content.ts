@@ -1,5 +1,6 @@
 import site from './site.json';
-import { gatherings, missingInfo } from './site';
+import { hasGathering, noGathering, openGatherings, prayerHref, questionHref } from './site';
+import { songs } from './songs';
 import type { FaqItem } from '../types/site';
 import type { Song } from './songs';
 
@@ -32,42 +33,51 @@ export const beliefs: Array<{ id: string; title: string; copy: string; verses: V
   },
 ];
 
-export const visitSteps = [
-  { title: '輕鬆前來', copy: '不需要任何準備，也不需要先認識任何人。穿著舒適、帶著好奇的心來就可以。' },
-  { title: '一同敬拜', copy: '以詩歌讚美神、一同禱告，聆聽以聖經為本的講道信息。' },
-  { title: '彼此認識', copy: '聚會後歡迎留下來，與弟兄姊妹聊聊，我們很樂意認識你。' },
-  { title: '繼續同行', copy: '若你想更認識信仰，我們願意陪你一起讀聖經、回答你的問題。' },
+/** 現在就能做的事（首頁與 /visit/ 共用） */
+export const nextSteps = [
+  { title: '聽原創詩歌', href: '/songs/', copy: `${songs.length} 首敬拜詩歌，在網站上就可以聽。` },
+  { title: '下載敬拜譜', href: '/songs/#sheets', copy: '歡迎其他教會與敬拜團使用，也歡迎自由奉獻。' },
+  { title: '問信仰問題', href: questionHref, copy: '不是基督徒也歡迎。把你的疑問寫信告訴我們。' },
+  { title: '請我們代禱', href: prayerHref, copy: '把需要代禱的事寫信告訴我們，只寫你願意分享的部分就好。' },
 ];
 
-const whenAndWhere = [
-  ...gatherings.map((item) => `${item.name}：${item.time || item.frequency}${item.place ? `，${item.place}` : ''}。`),
-  missingInfo && `還沒列出的${missingInfo}，請來信 ${site.email} 詢問。`,
-  '網站上的 PO Box 是郵政信箱，不是聚會地點。',
-].filter(Boolean).join('');
+const poBoxNote = '網站上的 PO Box 是郵政信箱，不是聚會地點。';
 
 export const visitFaqs: FaqItem[] = [
-  { question: '聚會在什麼時間、什麼地點？', answer: whenAndWhere },
   {
-    question: '我不是基督徒，可以參加聚會嗎？',
-    answer: '非常歡迎！我們的聚會對所有人開放，無論你對信仰了解多少，都可以來看看、聽聽。',
+    question: '現在有實體聚會嗎？',
+    answer: hasGathering
+      ? `有。${openGatherings.map((item) => `${item.name}：${item.time}，${item.place}。`).join('')}${poBoxNote}`
+      : `${noGathering}。你可以先在網站上聽詩歌、下載敬拜譜，有問題或需要代禱，歡迎寫信到 ${site.email}。${poBoxNote}`,
   },
   {
-    question: '第一次來需要準備什麼？',
-    answer: '不需要特別準備，穿著舒適即可。有聖經可以帶來，沒有的話現場也可以借用。',
-  },
-  {
-    question: '禱告的時候一定要開口嗎？',
-    answer: '不一定。你可以安靜聆聽、在心裡與大家同心禱告，也可以提出代禱事項讓大家為你禱告。',
+    question: '教會在哪裡？使用什麼語言？',
+    answer: `我們在${site.city}，使用${site.language}。`,
   },
   {
     question: '葡萄園事工教會屬於哪個宗派？',
-    answer: '我們以聖經真理為根基，傳講耶穌基督十字架的救恩。若想進一步了解教會的信仰立場，歡迎在聚會後與牧者聊聊，也可以來信詢問。',
+    answer: '我們是獨立教會，不隸屬於國際的 Vineyard（葡萄園）教會運動。我們以聖經真理為根基，傳講耶穌基督十字架的救恩，信仰立場可以看「我們的信仰」。',
+  },
+  {
+    question: '其他教會可以使用你們的敬拜譜嗎？',
+    answer: '可以，歡迎下載使用，也歡迎自由奉獻。奉獻完全出於自願，不奉獻一樣可以使用；想奉獻的話，請寫信詢問方式。',
   },
   {
     question: '我想更認識耶穌，可以怎麼開始？',
-    answer: '可以從參加主日崇拜或查經禱告會開始，也可以先寫信給我們，我們很樂意陪你一起讀聖經。',
+    answer: '可以從讀聖經開始，也可以先看看我們的信仰與相關經文。讀到不明白的地方，歡迎寫信問我們。',
   },
 ];
+
+/** 事工頁的第一題：這個聚會現在有沒有。沒有對應聚會的事工不會出現 */
+export const gatheringFaq = (id: string): FaqItem[] => {
+  const item = site.gatherings.find((entry) => entry.id === id);
+  if (!item) return [];
+  const open = openGatherings.find((entry) => entry.id === id);
+  return [{
+    question: `現在可以參加${item.name}嗎？`,
+    answer: open ? `可以，歡迎你來。時間：${open.time}，地點：${open.place}。` : `${item.name}${noGathering}。你可以先在網站上聽詩歌，有問題或需要代禱，歡迎寫信給我們。`,
+  }];
+};
 
 export const faqSchema = (items: FaqItem[]) => ({
   '@type': 'FAQPage',

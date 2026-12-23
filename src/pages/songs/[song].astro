@@ -6,6 +6,7 @@ import SheetDownload from '../../components/SheetDownload.astro';
 import SongPlayer from '../../components/SongPlayer.astro';
 import site from '../../data/site.json';
 import { breadcrumbSchema, compositionSchema } from '../../data/content';
+import { givingHref } from '../../data/site';
 import { songs } from '../../data/songs';
 
 export function getStaticPaths() {
@@ -72,6 +73,7 @@ const videoSchema = {
               在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
             </a>
           </div>
+          {song.sheetFile && <p class="sheet-terms">敬拜譜歡迎其他教會使用，也歡迎<a href={givingHref}>自由奉獻</a>。</p>}
         </div>
       </div>
     </div>
@@ -95,5 +97,5 @@ const videoSchema = {
     </div>
   </section>
 
-  <BookingPanel title="喜歡這首歌，歡迎來一同敬拜。" />
+  <BookingPanel title="喜歡這首歌，歡迎寫信告訴我們。" />
 </BaseLayout>

@@ -5,6 +5,7 @@ import Scripture from '../../components/Scripture.astro';
 import BookingPanel from '../../components/BookingPanel.astro';
 import site from '../../data/site.json';
 import { beliefs, breadcrumbSchema } from '../../data/content';
+import { questionHref } from '../../data/site';
 
 const tones = ['bloom', 'gold', 'plum', 'deep'];
 ---
@@ -31,11 +32,11 @@ const tones = ['bloom', 'gold', 'plum', 'deep'];
         <h2 id={`${item.id}-title`}>{item.title}</h2>
         <p class="lead">{item.copy}</p>
         {item.id === 'cross' && <a class="text-link" href="/ministries/gospel-outreach/#faq">什麼是福音？</a>}
-        {item.id === 'scripture' && <a class="text-link" href="/ministries/bible-study/">一起查考聖經</a>}
-        {item.id === 'new-life' && <a class="text-link" href="/visit/">第一次來訪</a>}
+        {item.id === 'scripture' && <a class="text-link" href="/ministries/bible-study/">我們為什麼看重查經</a>}
+        {item.id === 'new-life' && <a class="text-link" href={questionHref}>寫信問信仰問題</a>}
       </div>
     </section>
   ))}
 
-  <BookingPanel title="想多認識信仰，歡迎找我們聊聊。" />
+  <BookingPanel title="想多認識信仰，歡迎寫信與我們聊聊。" />
 </BaseLayout>

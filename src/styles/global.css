@@ -1,4 +1,4 @@
-/* Hallmark · redesign: full · genre: editorial · theme: brand · job: join (first visit), listen (original songs)
+/* Hallmark · redesign: full · genre: editorial · theme: brand · job: listen (original songs), write in
  * ground: grape bloom (pale lilac) · fields: plum, gold, bloom, deep · display: Noto Serif TC 900 · body: Noto Sans TC · scripture: LXGW WenKai TC
  * hero: photograph bled to the edge, scripture banner hung from the header · signature: the grape cluster, one grape for each original song */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, one photograph carries the site until the church supplies its own */
@@ -491,7 +491,7 @@
   transform: translateX(-50%);
 }
 
-/* ---------- 第一次來訪 ---------- */
+/* ---------- 教會現況與現在能做的事 ---------- */
 
 .gathering {
   display: grid;
@@ -499,6 +499,7 @@
   justify-items: start;
 }
 
+.gathering,
 .gathering .fact-list {
   width: 100%;
 }
@@ -535,31 +536,33 @@
   scroll-margin-top: var(--space-lg);
 }
 
-.steps-list {
+.next-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-xl) var(--gap);
   margin-block-start: var(--space-3xl);
-  counter-reset: step;
 }
 
-.steps-list li {
-  counter-increment: step;
+.next-list li {
   display: grid;
   align-content: start;
   gap: var(--space-xs);
+  padding-block-start: var(--space-md);
+  border-block-start: 4px solid var(--color-accent);
 }
 
-.steps-list li::before {
-  content: counter(step);
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 6vw, 5.5rem);
-  font-weight: 900;
-  line-height: 1;
-  color: var(--color-accent);
+.next-list h3 {
+  font-size: var(--text-title);
 }
 
-.steps-list p {
+.next-list h3 a {
+  display: block;
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.next-list p {
   color: var(--soft);
 }
 
@@ -1660,7 +1663,7 @@ details:not([open])::details-content {
     position: static;
   }
 
-  .steps-list,
+  .next-list,
   .song-grid,
   .footer-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1787,23 +1790,9 @@ details:not([open])::details-content {
     height: 46px;
   }
 
-  .steps-list {
+  .next-list {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--space-2xl);
-  }
-
-  .steps-list li {
-    grid-template-columns: 4rem minmax(0, 1fr);
-    column-gap: var(--space-md);
-  }
-
-  .steps-list li::before {
-    grid-row: 1 / span 2;
-    font-size: 3.5rem;
-  }
-
-  .steps-list p {
-    grid-column: 2;
   }
 
   .vine-list {

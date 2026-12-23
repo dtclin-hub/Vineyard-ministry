@@ -6,6 +6,7 @@ import SongGrid from '../../components/SongGrid.astro';
 import SheetDownload from '../../components/SheetDownload.astro';
 import site from '../../data/site.json';
 import { compositionSchema } from '../../data/content';
+import { givingHref } from '../../data/site';
 import { channelName, channelUrl, songs, totalLength } from '../../data/songs';
 
 const sheets = songs.filter((song) => song.sheetFile);
@@ -50,7 +51,8 @@ const pageSchema = {
       <div class="container sheets-inner">
         <div>
           <h2 id="sheets-title">敬拜譜下載</h2>
-          <p>歡迎其他教會與敬拜團下載使用。我們先從《{sheets[sheets.length - 1].title}》開始，其他詩歌的敬拜譜會陸續加入。</p>
+          <p>歡迎其他教會與敬拜團下載使用，也歡迎自由奉獻。想奉獻的話，請<a href={givingHref}>寫信詢問方式</a>。</p>
+          <p>我們先從《{sheets[sheets.length - 1].title}》開始，其他詩歌的敬拜譜會陸續加入。</p>
         </div>
         <ul>
           {sheets.map((song) => (
@@ -84,5 +86,5 @@ const pageSchema = {
     </div>
   </section>
 
-  <BookingPanel title="喜歡這些詩歌，歡迎來一同敬拜。" />
+  <BookingPanel title="喜歡這些詩歌，歡迎寫信告訴我們。" />
 </BaseLayout>

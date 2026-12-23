@@ -1,0 +1,12 @@
+---
+import { nextSteps } from '../data/content';
+---
+
+<ul class="next-list">
+  {nextSteps.map((item) => (
+    <li>
+      <h3><a href={item.href}>{item.title}</a></h3>
+      <p>{item.copy}</p>
+    </li>
+  ))}
+</ul>

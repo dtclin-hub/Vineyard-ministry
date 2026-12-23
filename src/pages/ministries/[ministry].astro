@@ -6,9 +6,10 @@ import FaqList from '../../components/FaqList.astro';
 import BookingPanel from '../../components/BookingPanel.astro';
 import Scripture from '../../components/Scripture.astro';
 import site from '../../data/site.json';
-import { breadcrumbSchema, faqSchema } from '../../data/content';
+import { breadcrumbSchema, faqSchema, gatheringFaq } from '../../data/content';
+import ChurchFacts from '../../components/ChurchFacts.astro';
 import EmailCopy from '../../components/EmailCopy.astro';
-import { gatherings, mailTo } from '../../data/site';
+import { hasGathering, mailTo, noGathering, openGatherings } from '../../data/site';
 
 export async function getStaticPaths() {
   const ministries = (await getCollection('ministries')).sort((a, b) => a.data.order - b.data.order);
@@ -20,14 +21,18 @@ export async function getStaticPaths() {
 
 const { ministry, others } = Astro.props;
 const { data } = ministry;
-const gathering = gatherings.find((item) => item.id === ministry.id);
+// 沒有自己聚會的事工（福音與關懷）看全站有沒有聚會
+const hasOwn = site.gatherings.some((item) => item.id === ministry.id);
+const isOpen = openGatherings.some((item) => item.id === ministry.id);
+const faqs = [...gatheringFaq(ministry.id), ...data.faqs];
+const askHref = mailTo(`關於${data.title}`);
 const { Content } = await render(ministry);
 ---
 
 <BaseLayout
   title={`${data.seoTitle} | ${site.name}`}
-  description={data.seoDescription}
-  schema={[breadcrumbSchema([['首頁', '/'], [data.title, `/ministries/${ministry.id}/`]]), faqSchema(data.faqs)]}
+  description={`${data.seoDescription}${(hasOwn ? isOpen : hasGathering) ? '' : `${noGathering}。`}`}
+  schema={[breadcrumbSchema([['首頁', '/'], [data.title, `/ministries/${ministry.id}/`]]), faqSchema(faqs)]}
 >
   <section class:list={['service-hero', `tone-${data.tone}`]} aria-labelledby="page-title">
     <div class="container service-hero-grid">
@@ -37,14 +42,14 @@ const { Content } = await render(ministry);
         <p class="service-eyebrow">{data.eyebrow}</p>
         <p class="lead">{data.description}</p>
         <div class="actions">
-          {gathering?.complete ? (
+          {isOpen ? (
             <a class="button" href="#when">聚會時間與地點</a>
           ) : (
-            <a class="button" href={gathering?.askHref ?? mailTo(`詢問${data.title}`)}>{gathering ? `詢問${gathering.missing}` : '寫信詢問'}</a>
+            <a class="button" href={askHref}>寫信給我們</a>
           )}
-          <a class="text-link" href="/visit/">第一次來訪</a>
+          <a class="text-link" href="/songs/">聽原創詩歌</a>
         </div>
-        {!gathering?.complete && <EmailCopy />}
+        {!isOpen && <EmailCopy />}
       </div>
       <span class="service-glyph" aria-hidden="true">{data.glyph}</span>
     </div>
@@ -56,27 +61,18 @@ const { Content } = await render(ministry);
       <article class="prose">
         <Content />
       </article>
-      <aside class="service-aside" aria-label="聚會與聯絡">
-        <dl class="fact-list fact-list--stacked" id="when">
-          <div><dt>聚會時間</dt><dd>{gathering?.when ?? data.when}</dd></div>
-          {gathering && (
-            <div><dt>聚會地點</dt><dd>
-              {gathering.where}
-              {gathering.place && gathering.mapUrl && <a href={gathering.mapUrl}>看地圖</a>}
-            </dd></div>
-          )}
-          <div><dt>適合對象</dt><dd>{data.forWhom}</dd></div>
-        </dl>
+      <aside class="service-aside" aria-label="教會現況與聯絡">
+        <div class="gathering" id="when"><ChurchFacts only={hasOwn ? ministry.id : undefined} stacked /></div>
         <h2>還有疑問嗎？<br />歡迎與我們聊聊。</h2>
-        <p>對信仰或聚會有任何問題，都歡迎寫信給我們，或在聚會後找我們談談。</p>
-        <a class="text-link" href={mailTo(`詢問${data.title}`)}>寫信給我們</a>
+        <p>信仰上的問題，或需要代禱的事，都歡迎寫信給我們。</p>
+        <a class="text-link" href={askHref}>寫信給我們</a>
         <EmailCopy />
         {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
       </aside>
     </div>
   </section>
 
-  <FaqList items={data.faqs} title={`關於${data.shortTitle}`} />
+  <FaqList items={faqs} title={`關於${data.shortTitle}`} />
 
   <nav class="more-panels" aria-label="其他事工與詩歌">
     {others.map((item) => (

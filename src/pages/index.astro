@@ -3,12 +3,14 @@ import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Scripture from '../components/Scripture.astro';
-import Gatherings from '../components/Gatherings.astro';
-import FirstVisitSteps from '../components/FirstVisitSteps.astro';
+import ChurchFacts from '../components/ChurchFacts.astro';
+import EmailCopy from '../components/EmailCopy.astro';
+import NextSteps from '../components/NextSteps.astro';
 import GrapeCluster from '../components/GrapeCluster.astro';
 import BookingPanel from '../components/BookingPanel.astro';
 import site from '../data/site.json';
 import { beliefs } from '../data/content';
+import { contactHref } from '../data/site';
 import { songs, totalLength } from '../data/songs';
 import vine from '../assets/images/vine-grapes.jpg';
 
@@ -21,8 +23,8 @@ const ministries = (await getCollection('ministries')).sort((a, b) => a.data.ord
       <h1 class="home-headline" id="hero-title"><span>在基督裡，</span><span>得著新的生命。</span></h1>
       <p class="lead">{site.description}</p>
       <div class="actions">
-        <a class="button" href="/visit/">第一次來訪</a>
-        <a class="text-link" href="/songs/">聽我們的詩歌</a>
+        <a class="button" href="/songs/">聽我們的詩歌</a>
+        <a class="text-link" href="/visit/">聯絡我們</a>
       </div>
     </div>
     <div class="hero-figure">
@@ -47,10 +49,14 @@ const ministries = (await getCollection('ministries')).sort((a, b) => a.data.ord
     <div class="container">
       <div class="split-head">
         <h2 id="first-visit-title">耶穌等候你，<br />歡迎回家。</h2>
-        <Gatherings />
+        <div class="gathering">
+          <ChurchFacts />
+          <a class="button" href={contactHref}>寫信給我們</a>
+          <EmailCopy />
+        </div>
       </div>
-      <FirstVisitSteps />
-      <p class="section-more" id="faq"><a class="text-link" href="/visit/#faq">第一次來，你可能想問的問題</a></p>
+      <NextSteps />
+      <p class="section-more" id="faq"><a class="text-link" href="/visit/#faq">你可能想問的問題</a></p>
     </div>
   </section>
 
@@ -75,7 +81,7 @@ const ministries = (await getCollection('ministries')).sort((a, b) => a.data.ord
   <section class="ministries" id="ministries" aria-labelledby="ministries-title">
     <div class="container ministries-head">
       <h2 id="ministries-title">常在主裡，<br />一同結果子。</h2>
-      <p class="lead">透過敬拜、查經禱告與福音關懷，我們一同在真理上成長，也把基督的愛帶給身邊的人。</p>
+      <p class="lead">敬拜、查經禱告與福音關懷，是我們看重的三件事。願我們在真理上成長，也把基督的愛帶給身邊的人。</p>
     </div>
     <div class="ministry-panels">
       {ministries.map((ministry) => (

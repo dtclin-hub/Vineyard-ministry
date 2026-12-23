@@ -1,0 +1,30 @@
+---
+// 教會現況：有沒有實體聚會、在哪裡、用什麼語言。聚會資料填在 src/data/site.json
+import site from '../data/site.json';
+import { openGatherings } from '../data/site';
+
+interface Props {
+  /** 只列這一個聚會（事工頁用） */
+  only?: string;
+  stacked?: boolean;
+}
+
+const { only, stacked = false } = Astro.props;
+const list = only ? openGatherings.filter((item) => item.id === only) : openGatherings;
+---
+
+<dl class:list={['fact-list', stacked && 'fact-list--stacked']}>
+  {list.map((item) => (
+    <div>
+      <dt>{item.name}</dt>
+      <dd>
+        <span>{item.time}</span>
+        <span>{item.place}</span>
+        {item.mapUrl && <a href={item.mapUrl}>看地圖</a>}
+      </dd>
+    </div>
+  ))}
+  {list.length === 0 && <div><dt>實體聚會</dt><dd>目前沒有</dd></div>}
+  <div><dt>所在城市</dt><dd>{site.city}</dd></div>
+  <div><dt>使用語言</dt><dd>{site.language}</dd></div>
+</dl>
