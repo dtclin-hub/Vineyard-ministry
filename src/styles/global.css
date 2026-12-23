@@ -41,6 +41,11 @@ h3 {
   line-height: 1.35;
 }
 
+/* 標題只在語句之間換行，不把詞拆開 */
+.phrase {
+  display: inline-block;
+}
+
 .lead {
   color: var(--color-ink-2);
 }
@@ -151,7 +156,9 @@ h3 {
 /* ---------- 頁首 ---------- */
 
 .site-header {
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
+  view-transition-name: site-header;
   z-index: var(--z-sticky-nav);
   background: var(--color-paper);
   border-block-end: var(--rule-hair) solid var(--color-rule);
@@ -176,6 +183,7 @@ h3 {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
+  border-radius: 50%;
 }
 
 .brand-name {
@@ -303,22 +311,6 @@ h3 {
   text-decoration-line: underline;
 }
 
-.service-ribbon {
-  border-block-start: var(--rule-hair) solid var(--color-rule);
-}
-
-.service-ribbon a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.service-ribbon a:hover {
-  color: var(--color-accent);
-}
-
 /* 寬螢幕：同一份清單直接排在頁首 */
 @media (min-width: 64rem) {
   .menu-button {
@@ -360,8 +352,19 @@ h3 {
   padding-block: var(--space-2xl);
 }
 
+/* 大標固定兩行：最長一行 8 個字，字級跟著欄寬縮 */
+.hero-copy {
+  container-type: inline-size;
+}
+
+.home-headline {
+  max-width: none;
+  font-size: min(var(--text-display), 12cqi);
+}
+
 .home-headline span {
   display: block;
+  white-space: nowrap;
 }
 
 .hero-copy .lead {
@@ -375,6 +378,9 @@ h3 {
 }
 
 .hero-photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-paper-3);
   aspect-ratio: 4 / 5;
   max-height: calc(100svh - 77px - 2 * var(--space-2xl));
   width: 100%;
@@ -382,6 +388,11 @@ h3 {
 }
 
 .hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   object-position: 50% 40%;
 }
 
@@ -393,7 +404,7 @@ h3 {
   max-width: 19rem;
   padding: var(--space-lg);
   background: var(--color-paper);
-  border-block-start: 3px solid var(--color-gold);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
 }
 
@@ -461,9 +472,13 @@ h3 {
   max-width: 40em;
 }
 
-.belief-rows cite {
+.belief-rows .belief-refs {
   grid-column: 11 / span 2;
-  justify-self: end;
+  display: grid;
+  justify-items: end;
+}
+
+.belief-refs cite {
   font-size: var(--text-sm);
   font-style: normal;
   font-weight: 700;
@@ -586,6 +601,49 @@ h3 {
   background: var(--color-ink);
 }
 
+.song-poster {
+  position: relative;
+  display: block;
+  height: 100%;
+  color: var(--color-ink);
+}
+
+.song-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.song-poster:focus-visible {
+  outline: none;
+}
+
+.song-poster-play {
+  position: absolute;
+  inset-inline-start: var(--space-md);
+  inset-block-end: var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding-inline: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.song-poster-play svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.song-poster:hover .song-poster-play {
+  background: var(--color-gold);
+  color: var(--color-field);
+}
+
 .song-player-frame iframe {
   display: block;
   width: 100%;
@@ -625,6 +683,9 @@ h3 {
 }
 
 .song-player-actions > a:not(.sheet-download) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
 }
 
@@ -730,7 +791,7 @@ h3 {
   color: var(--color-field);
 }
 
-.song-card:hover strong {
+.song-card:hover h3 {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
 }
@@ -750,7 +811,8 @@ h3 {
   justify-items: start;
 }
 
-.song-meta strong {
+.song-meta h3,
+.sheet-name strong {
   font-family: var(--font-display);
   font-size: var(--text-lg);
   line-height: 1.4;
@@ -762,12 +824,27 @@ h3 {
   color: var(--soft, var(--color-muted));
 }
 
-.song-sheet-tag {
-  margin-block-start: var(--space-2xs);
-  padding: var(--space-3xs) var(--space-xs);
-  border: var(--rule-hair) solid currentColor;
-  border-radius: var(--radius-card);
+/* 英文歌名用品牌的英文字型；中文字型的 ’ 會佔一整格 */
+.song-en {
+  font-family: var(--font-outlier);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.song-sheet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.song-sheet-link:hover {
+  color: var(--color-accent);
+}
+
+.songs-section .song-sheet-link:hover {
+  color: var(--color-gold);
 }
 
 /* ---------- 第一次來訪：四步 ---------- */
@@ -785,11 +862,18 @@ h3 {
 }
 
 .first-visit-head h2 {
-  grid-column: 1 / span 7;
+  grid-column: 1 / span 6;
+}
+
+.gathering {
+  grid-column: 8 / span 5;
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
 }
 
 .gathering-list {
-  grid-column: 9 / span 4;
+  width: 100%;
   margin: 0;
   border-block-start: var(--rule-hair) solid var(--color-rule);
 }
@@ -943,8 +1027,21 @@ details:not([open])::details-content {
   font-size: var(--text-display-s);
 }
 
+.booking-copy cite {
+  display: block;
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--color-gold-ink);
+}
+
+.booking-copy p + p {
+  margin-block-start: var(--space-md);
+}
+
 .booking-copy {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 7;
   font-size: var(--text-lead);
   color: var(--color-ink-2);
 }
@@ -987,6 +1084,7 @@ details:not([open])::details-content {
 .footer-logo {
   width: 88px;
   height: 88px;
+  border-radius: 50%;
 }
 
 .footer-wordmark {
@@ -1015,23 +1113,37 @@ details:not([open])::details-content {
 .footer-facts {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-xl) var(--gap-columns);
-  margin: 0;
 }
 
-.footer-facts dt {
+.footer-facts h2 {
   margin-block-end: var(--space-xs);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
+  line-height: 1.7;
   color: var(--color-gold);
 }
 
-.footer-facts dd {
-  margin: 0 0 var(--space-xs);
+.footer-facts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-facts li a {
+  display: inline-block;
+  padding-block: 0.3rem;
 }
 
 .footer-facts address {
   font-style: normal;
+}
+
+.footer-hint {
+  margin-block-start: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-field-muted);
 }
 
 .footer-facts a:hover,
@@ -1057,12 +1169,46 @@ details:not([open])::details-content {
 
 /* ---------- 事工頁 ---------- */
 
+.breadcrumb {
+  padding-block-start: var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin-inline: var(--space-xs);
+  color: var(--color-muted);
+}
+
+.breadcrumb [aria-current] {
+  color: var(--color-muted);
+}
+
 .service-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   gap: var(--space-3xl);
   align-items: center;
-  padding-block: var(--space-3xl);
+  padding-block: var(--space-2xl) var(--space-3xl);
 }
 
 .title-sub {
@@ -1211,6 +1357,52 @@ details:not([open])::details-content {
   color: var(--color-accent);
 }
 
+/* 繼續認識我們：其他事工與詩歌 */
+.more-ministries {
+  padding-block: 0 var(--section-gap);
+}
+
+.more-ministries h2 {
+  margin-block-end: var(--space-lg);
+  font-size: var(--text-2xl);
+}
+
+.more-ministries ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+}
+
+.more-ministries a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr) auto;
+  gap: var(--space-2xs) var(--gap-columns);
+  align-items: center;
+  padding-block: var(--space-lg);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  text-decoration: none;
+}
+
+.more-ministries strong {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+}
+
+.more-ministries span {
+  color: var(--color-ink-2);
+}
+
+.more-ministries a:hover {
+  color: var(--color-accent);
+}
+
+.more-ministries a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
 /* ---------- 詩歌頁 ---------- */
 
 .songs-hero-grid {
@@ -1242,8 +1434,115 @@ details:not([open])::details-content {
   margin-block-end: 0;
 }
 
+/* 敬拜譜：給其他教會與敬拜團 */
+.sheets-section {
+  padding-block: var(--space-2xl);
+  background: var(--color-paper-3);
+}
+
+.sheets-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-lg) var(--space-3xl);
+  align-items: center;
+}
+
+.sheets-inner h2 {
+  margin-block-end: var(--space-sm);
+  font-size: var(--text-2xl);
+}
+
+.sheets-inner p {
+  color: var(--color-ink-2);
+}
+
+.sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  padding-block: var(--space-md);
+}
+
+.sheet-list li + li {
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.sheet-name {
+  display: grid;
+}
+
+.sheet-list .sheet-download {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.sheet-list .sheet-download:hover {
+  background: var(--color-accent-hover);
+}
+
 .songs-list {
-  padding-block: var(--space-2xl) var(--section-gap);
+  padding-block: var(--space-3xl) var(--section-gap);
+}
+
+.songs-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-block-end: var(--space-xl);
+}
+
+.song-search {
+  position: relative;
+  display: grid;
+  gap: var(--space-2xs);
+  width: min(100%, 22rem);
+}
+
+.song-search label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.song-search input {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-card);
+  background: var(--color-accent-ink);
+  color: var(--color-ink);
+}
+
+.song-search-result {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* ---------- 找不到頁面 ---------- */
+
+.not-found {
+  display: grid;
+  align-items: center;
+  min-height: 60svh;
+  padding-block: var(--section-gap-s);
+}
+
+.not-found .lead {
+  margin-block: var(--space-lg) var(--space-xl);
 }
 
 /* ---------- 動態（只在沒有要求減少動態時） ---------- */
@@ -1254,7 +1553,8 @@ details:not([open])::details-content {
   .ministry-card a,
   .ministry-go,
   .sheet-download,
-  .song-play {
+  .song-play,
+  .song-poster-play {
     transition-property: background-color, color, border-color, transform;
     transition-duration: var(--dur-short);
     transition-timing-function: var(--ease-out);
@@ -1274,6 +1574,15 @@ details:not([open])::details-content {
   html {
     scroll-behavior: smooth;
   }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-short);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1292,7 +1601,8 @@ details:not([open])::details-content {
 @media (max-width: 60rem) {
   .hero-grid,
   .service-hero-grid,
-  .songs-hero-grid {
+  .songs-hero-grid,
+  .sheets-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl);
     min-height: 0;
@@ -1321,7 +1631,7 @@ details:not([open])::details-content {
   .section-head > :first-child,
   .section-head > :last-child,
   .first-visit-head h2,
-  .gathering-list,
+  .gathering,
   .faq-grid h2,
   .faq-list,
   .booking-panel h2,
@@ -1343,9 +1653,14 @@ details:not([open])::details-content {
 
   .belief-rows h3,
   .belief-rows p,
-  .belief-rows cite {
+  .belief-rows .belief-refs {
     grid-column: 2;
     justify-self: start;
+  }
+
+  .belief-rows .belief-refs {
+    grid-auto-flow: column;
+    column-gap: var(--space-md);
   }
 
   .ministry-grid {
@@ -1361,7 +1676,16 @@ details:not([open])::details-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .songs-hero-copy {
+    padding-block-end: 0;
+  }
+
+  .sheets-inner {
+    padding-block: 0;
+  }
+
   .service-glyph {
+    order: -1;
     justify-self: start;
     font-size: clamp(5rem, 20vw, 8rem);
   }
@@ -1376,7 +1700,7 @@ details:not([open])::details-content {
   }
 
   .footer-facts {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1391,13 +1715,109 @@ details:not([open])::details-content {
     font-size: var(--text-sm);
   }
 
+  .header-inner {
+    min-height: 64px;
+  }
+
   .song-grid,
   .steps-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 手機：詩歌改成一列一首，33 首也很快滑得完 */
+  .song-grid {
+    gap: var(--space-lg);
+  }
+
+  .song-card {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .song-play {
+    inset-inline-end: var(--space-xs);
+    inset-block-end: var(--space-xs);
+    width: 32px;
+    height: 32px;
+  }
+
+  .song-play svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .song-meta h3 {
+    font-size: 1.125rem;
+  }
+
+  .song-sheet-link {
+    margin-inline-start: calc(9.5rem + var(--space-md));
+  }
+
+  .steps-list {
+    gap: var(--space-xl);
+  }
+
+  .steps-list li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: var(--space-md);
+    row-gap: var(--space-xs);
+  }
+
+  .steps-list li::before {
+    grid-row: 1 / span 2;
+  }
+
+  .steps-list p {
+    grid-column: 2;
+  }
+
+  .more-ministries a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .more-ministries span {
+    grid-row: 2;
+  }
+
+  .more-ministries .arrow-icon {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .footer-facts {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .footer-logo {
     width: 64px;
     height: 64px;
+  }
+}
+
+/* 最窄的手機：選單按鈕只留圖示，名稱仍給螢幕閱讀器 */
+@media (max-width: 23rem) {
+  .header-inner {
+    gap: var(--space-sm);
+  }
+
+  .menu-button {
+    padding-inline: var(--space-sm);
+  }
+
+  .menu-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* 橫放的手機高度不夠，頁首不固定 */
+@media (max-height: 30rem) {
+  .site-header {
+    position: relative;
   }
 }

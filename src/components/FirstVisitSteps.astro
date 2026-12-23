@@ -1,5 +1,7 @@
 ---
 import site from '../data/site.json';
+import { askGatheringHref, askGatheringLabel, needsGatheringInfo } from '../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
 
 const steps = [
   {
@@ -25,11 +27,16 @@ const steps = [
   <div class="container">
     <div class="first-visit-head">
       <h2 id="first-visit-title">耶穌等候你，<br />歡迎回家。</h2>
-      <dl class="gathering-list">
-        {site.gatherings.map((item) => (
-          <div><dt>{item.name}</dt><dd>{item.time}</dd></div>
-        ))}
-      </dl>
+      <div class="gathering">
+        <dl class="gathering-list">
+          {site.gatherings.map((item) => (
+            <div><dt>{item.name}</dt><dd>{item.time || `時間地點${askGatheringLabel}`}</dd></div>
+          ))}
+        </dl>
+        {needsGatheringInfo && (
+          <a class="button" href={askGatheringHref}>詢問聚會時間與地點 <ArrowIcon /></a>
+        )}
+      </div>
     </div>
     <ol class="steps-list">
       {steps.map((step) => (

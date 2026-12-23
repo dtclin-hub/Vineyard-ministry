@@ -16,7 +16,9 @@ const ministries = defineCollection({
     verse: z.string(),
     verseRef: z.string(),
     order: z.number(),
+    seoTitle: z.string(),
     seoDescription: z.string(),
+    closing: z.string(),
     faqs: z.array(
       z.object({
         question: z.string(),

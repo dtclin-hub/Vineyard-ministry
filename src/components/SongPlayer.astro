@@ -4,9 +4,11 @@ import { sheetInfo } from '../data/sheets';
 
 interface Props {
   songId?: string;
+  /** 播放器在第一個畫面時設為 true，封面會優先載入 */
+  priority?: boolean;
 }
 
-const { songId = songData.songs[0]?.id } = Astro.props;
+const { songId = songData.songs[0]?.id, priority = false } = Astro.props;
 const song = songData.songs.find((item) => item.id === songId) ?? songData.songs[0];
 const sheet = song ? sheetInfo(song) : undefined;
 ---
@@ -14,42 +16,55 @@ const sheet = song ? sheetInfo(song) : undefined;
 {song && (
   <div class="song-player" data-song-player>
     <div class="song-player-layout">
-    <div class="song-player-frame">
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${song.id}?rel=0`}
-        title={`《${song.title}》葡萄園原創詩歌`}
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-        data-song-frame
-      ></iframe>
-    </div>
-    <div class="song-player-caption">
-      <span class="now-label">正在播放</span>
-      <strong data-song-title>《{song.title}》</strong>
-      <div class="song-player-actions">
-        <a href={`https://www.youtube.com/watch?v=${song.id}`} target="_blank" rel="noopener" data-song-link>
-          在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
-        </a>
+      {/* 先只放封面，按下播放才載入 YouTube；沒有 JavaScript 時連到 YouTube */}
+      <div class="song-player-frame" data-song-frame>
         <a
-          class="sheet-download"
-          href={sheet?.href ?? '#'}
-          download={sheet?.fileName ?? ''}
-          type="application/pdf"
-          hidden={!sheet}
-          data-sheet-link
+          class="song-poster"
+          href={`https://www.youtube.com/watch?v=${song.id}`}
+          data-song-poster
+          data-song-id={song.id}
+          data-song-name={song.title}
+          data-sheet-href={sheet?.href}
+          data-sheet-file={sheet?.fileName}
+          data-sheet-size={sheet?.size}
         >
-          <svg class="sheet-download-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <path d="M14 2v6h6"></path>
-            <path d="M12 11v6M9 14.5l3 3 3-3"></path>
-          </svg>
-          <span class="sheet-download-label">敬拜譜下載</span>
-          <span class="sheet-download-meta" data-sheet-meta>{sheet?.size ? `PDF · ${sheet.size}` : "PDF"}</span>
+          <img
+            src={`https://i.ytimg.com/vi/${song.id}/maxresdefault.jpg`}
+            alt=""
+            width="1280"
+            height="720"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : undefined}
+            data-song-cover
+          />
+          <span class="song-poster-play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            播放<span class="visually-hidden" data-poster-name>《{song.title}》</span>
+          </span>
         </a>
       </div>
-    </div>
+      <div class="song-player-caption">
+        <span class="now-label" data-song-status>最新詩歌</span>
+        <strong data-song-title>《{song.title}》</strong>
+        <div class="song-player-actions">
+          <a href={`https://www.youtube.com/watch?v=${song.id}`} target="_blank" rel="noopener" data-song-link>
+            在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
+          </a>
+          <a class="sheet-download" href={sheet?.href} download={sheet?.fileName} hidden={!sheet} data-sheet-link>
+            <svg class="sheet-download-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M12 11v6M9 14.5l3 3 3-3"></path>
+            </svg>
+            <span>敬拜譜下載</span>
+            <span class="sheet-download-meta" data-sheet-meta>{sheet?.size ? `PDF · ${sheet.size}` : 'PDF'}</span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 )}
+
+<script>
+  import '../scripts/songs';
+</script>

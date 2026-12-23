@@ -9,6 +9,7 @@ export interface SiteConfig {
   address: {
     street: string;
     locality: string;
+    city: string;
     region: string;
     postalCode: string;
     country: string;

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import site from '../data/site.json';
+import { askGatheringHref } from '../data/site';
 import logo from '../assets/images/logo.png';
 
 const currentPath = Astro.url.pathname;
@@ -17,11 +18,11 @@ const firstGathering = site.gatherings[0];
 <header class="site-header">
   <a class="skip-link" href="#main-content">跳到主要內容</a>
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${site.name} 首頁`}>
+    <a class="brand" href="/" aria-label={`${site.name} ${site.nameEn} 首頁`}>
       <Image src={logo} alt="" width={112} height={112} class="brand-logo" loading="eager" />
       <span class="brand-name">
         <strong>{site.name}</strong>
-        <small>{site.nameEn}</small>
+        <small lang="en">{site.nameEn}</small>
       </span>
     </a>
 
@@ -39,20 +40,18 @@ const firstGathering = site.gatherings[0];
       </ul>
     </nav>
 
-    {firstGathering && (
+    {firstGathering?.time ? (
       <a class="header-call" href="/#visit">
         <span>{firstGathering.name}</span>
         <strong>{firstGathering.time}</strong>
       </a>
+    ) : (
+      <a class="header-call" href={askGatheringHref}>
+        <span>想來聚會？</span>
+        <strong>寫信給我們</strong>
+      </a>
     )}
   </div>
-  {currentPath.startsWith('/ministries/') && (
-    <nav class="service-ribbon" aria-label="麵包屑">
-      <div class="container">
-        <a href="/#ministries">所有事工</a>
-      </div>
-    </nav>
-  )}
 </header>
 
 <script>

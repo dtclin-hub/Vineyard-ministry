@@ -11,12 +11,13 @@
     "locality": "Sunnybank",
     "region": "QLD",
     "postalCode": "4109",
+    "city": "布里斯本",
     "country": "Australia",
     "countryCode": "AU"
   },
   "gatherings": [
-    { "name": "主日崇拜", "time": "時間待公布" },
-    { "name": "查經禱告會", "time": "時間待公布" }
+    { "name": "主日崇拜", "time": "" },
+    { "name": "查經禱告會", "time": "" }
   ],
   "tagline": "以聖經真理為根基 · 在基督裡得著新生命"
 }

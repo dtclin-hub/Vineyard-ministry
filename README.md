@@ -8,7 +8,7 @@
 
 - [Astro](https://astro.build) 7（靜態網站）
 - TypeScript、自訂 CSS
-- 字型：Noto Serif TC / Noto Sans TC / Cormorant Garamond（Google Fonts）
+- 字型：Noto Serif TC / Noto Sans TC / Cormorant Garamond。建置時從 Google Fonts 下載「網站實際用到的字」並放在自己的網站上（設定在 `astro.config.mjs`）；開發中新增罕用字後，重開 `npm run dev` 才會套用字型
 
 ## 開發
 
@@ -30,10 +30,15 @@ npm run preview  # 預覽建置結果
 | 首頁：信仰重點、常見問題 | `src/pages/index.astro` |
 | 第一次來訪步驟 | `src/components/FirstVisitSteps.astro` |
 | 各項事工（主日崇拜、查經與禱告、福音與關懷） | `src/content/ministries/*.md` |
-| 原創詩歌清單（首頁精選前 6 首、`/songs/` 全部） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段 |
-| 配色與字型 | `src/styles/global.css` 開頭的 `:root` |
+| 原創詩歌清單（首頁顯示最新 7 首、`/songs/` 全部） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段 |
+| 敬拜譜 | PDF 放進 `public/sheets/`，再到 `src/data/songs.json` 那首歌加上 `"sheet"` 與 `"sheetSize"`，詩歌頁會自動出現下載按鈕 |
+| 搜尋結果的標題與說明 | 事工頁：各 `.md` 的 `seoTitle`、`seoDescription`；首頁：`src/layouts/BaseLayout.astro`；詩歌頁：`src/pages/songs/index.astro` |
+| 分享到 LINE、Facebook 時的圖片 | `public/share.jpg`（1200×630） |
+| 配色與間距 | `src/styles/tokens.css` |
 | Logo | `src/assets/images/logo.png`；網站小圖示在 `public/favicon.png`、`public/apple-touch-icon.png` |
 
-`site.json` 裡電話、Email、地址留空時，網站會顯示「即將公布」，填入後就會自動出現。
+`site.json` 裡聚會的 `time` 留空時，網站會請訪客來信詢問；填入後（例如 `"每週日上午 10:00"`），首頁、頁首、頁尾與各事工頁的按鈕會自動改成顯示時間。電話填入後也會自動出現。
+
+分享單首詩歌：在詩歌頁播放後複製網址即可，例如 `/songs/#song-h9cUyHgq1x0`。
 
 新增一項事工：在 `src/content/ministries/` 複製一個 `.md` 檔並修改內容，網站會自動產生 `/ministries/<檔名>/` 頁面並列在首頁。

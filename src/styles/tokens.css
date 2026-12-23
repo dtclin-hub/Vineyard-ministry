@@ -15,7 +15,7 @@
   --color-accent: oklch(34.7% 0.113 309); --color-accent-hover: oklch(27.8% 0.091 310); --color-accent-ink: oklch(99.2% 0.009 85); --color-focus: oklch(38% 0.19 309);
   --color-field: oklch(27.8% 0.091 310); --color-field-2: oklch(33% 0.1 310); --color-field-ink: oklch(96.6% 0.013 82); --color-field-muted: oklch(84% 0.03 310); --color-field-rule: oklch(42% 0.08 310);
   --color-gold: oklch(70.8% 0.11 82); --color-gold-ink: oklch(51.9% 0.098 74); --color-focus-field: oklch(82% 0.12 82);
-  --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", ui-serif, serif; --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif; --font-outlier: "Cormorant Garamond", Georgia, serif;
+  /* --font-display、--font-body、--font-outlier 由 astro.config.mjs 的 fonts 產生 */
   --radius-card: 6px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: 0;
 }

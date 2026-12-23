@@ -3,24 +3,21 @@ import songData from '../data/songs.json';
 import { sheetInfo } from '../data/sheets';
 
 interface Props {
+  /** 從第幾首開始（0 是最新的一首） */
+  from?: number;
   limit?: number;
 }
 
-const { limit } = Astro.props;
-const songs = (limit ? songData.songs.slice(0, limit) : songData.songs).map((song) => ({
-  ...song,
-  sheetFile: sheetInfo(song),
-}));
+const { from = 0, limit = songData.songs.length } = Astro.props;
+const songs = songData.songs.slice(from, from + limit).map((song) => ({ ...song, sheetFile: sheetInfo(song) }));
 ---
 
-<ul class="song-grid">
+<ul class="song-grid" data-song-list>
   {songs.map((song) => (
-    <li>
+    <li data-song-item data-search={[song.title, song.titleEn, song.subtitle].filter(Boolean).join(' ')}>
       <a
         class="song-card"
         href={`https://www.youtube.com/watch?v=${song.id}`}
-        target="_blank"
-        rel="noopener"
         data-song-id={song.id}
         data-song-name={song.title}
         data-sheet-href={song.sheetFile?.href}
@@ -41,49 +38,16 @@ const songs = (limit ? songData.songs.slice(0, limit) : songData.songs).map((son
           </span>
         </span>
         <span class="song-meta">
-          <strong>《{song.title}》</strong>
-          {song.titleEn && <span class="song-en">{song.titleEn}</span>}
+          <h3>《{song.title}》</h3>
+          {song.titleEn && <span class="song-en" lang="en">{song.titleEn}</span>}
           {song.subtitle && <span class="song-sub">{song.subtitle}</span>}
-          {song.sheetFile && <span class="song-sheet-tag">附敬拜譜</span>}
         </span>
       </a>
+      {song.sheetFile && (
+        <a class="song-sheet-link" href={song.sheetFile.href} download={song.sheetFile.fileName}>
+          敬拜譜下載<span class="visually-hidden">：《{song.title}》</span>（PDF）
+        </a>
+      )}
     </li>
   ))}
 </ul>
-
-<script>
-  // 有播放器的頁面：點詩歌卡片直接在頁面上播放；按 Ctrl/⌘ 或中鍵仍會開新分頁到 YouTube。
-  const player = document.querySelector<HTMLElement>('[data-song-player]');
-  if (player) {
-    const frame = player.querySelector<HTMLIFrameElement>('[data-song-frame]');
-    const title = player.querySelector<HTMLElement>('[data-song-title]');
-    const link = player.querySelector<HTMLAnchorElement>('[data-song-link]');
-    const sheet = player.querySelector<HTMLAnchorElement>('[data-sheet-link]');
-    const sheetMeta = player.querySelector<HTMLElement>('[data-sheet-meta]');
-    document.querySelectorAll<HTMLAnchorElement>('[data-song-id]').forEach((card) => {
-      card.addEventListener('click', (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        const id = card.dataset.songId;
-        if (!id || !frame) return;
-        frame.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1`;
-        frame.title = `《${card.dataset.songName}》葡萄園原創詩歌`;
-        if (title) title.textContent = `《${card.dataset.songName}》`;
-        if (link) link.href = card.href;
-        // 有敬拜譜的歌才顯示下載連結
-        if (sheet) {
-          const { sheetHref, sheetFile, sheetSize } = card.dataset;
-          sheet.hidden = !sheetHref;
-          if (sheetHref) {
-            sheet.href = sheetHref;
-            sheet.download = sheetFile ?? '';
-            if (sheetMeta) sheetMeta.textContent = sheetSize ? `PDF · ${sheetSize}` : "PDF";
-          }
-        }
-        document.querySelectorAll('[data-song-id][aria-current]').forEach((el) => el.removeAttribute('aria-current'));
-        card.setAttribute('aria-current', 'true');
-        player.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    });
-  }
-</script>
