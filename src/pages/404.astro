@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+---
+
+<BaseLayout title={`找不到這個頁面 | ${site.name}`} description="這個網址沒有對應的頁面。" noindex>
+  <section class="page-hero field not-found" aria-labelledby="not-found-title">
+    <div class="container">
+      <h1 id="not-found-title">找不到這個頁面</h1>
+      <p class="lead">網址可能打錯了，或是頁面已經移動。你可以從這裡繼續：</p>
+      <div class="actions">
+        <a class="button" href="/">回到首頁</a>
+        <a class="text-link" href="/songs/">聽原創詩歌</a>
+        <a class="text-link" href="/visit/">聯絡我們</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

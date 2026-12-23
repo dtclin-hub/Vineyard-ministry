@@ -1,0 +1,28 @@
+---
+// 沒設定郵件程式的人也能聯絡：Email 可以選取，或按一下複製
+import site from '../data/site.json';
+---
+
+<p class="email-copy">
+  <span>{site.email}</span>
+  <button class="text-link" type="button" data-copy-email={site.email} aria-live="polite" data-needs-js>複製 Email</button>
+</p>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-email]')) {
+    const label = button.textContent;
+    button.removeAttribute('data-needs-js');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyEmail ?? '');
+        button.textContent = '已複製';
+      } catch {
+        // 瀏覽器不允許時，改為幫忙選取文字
+        const address = button.previousElementSibling;
+        if (address) getSelection()?.selectAllChildren(address);
+        button.textContent = '已選取，請自行複製';
+      }
+      setTimeout(() => (button.textContent = label), 3000);
+    });
+  }
+</script>

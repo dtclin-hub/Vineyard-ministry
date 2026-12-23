@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Scripture from '../../components/Scripture.astro';
+import BookingPanel from '../../components/BookingPanel.astro';
+import site from '../../data/site.json';
+import { beliefs, breadcrumbSchema } from '../../data/content';
+import { questionHref } from '../../data/site';
+
+const tones = ['bloom', 'gold', 'plum', 'deep'];
+---
+
+<BaseLayout
+  title={`我們的信仰：聖經、十字架、悔改與新生命 | ${site.name}`}
+  description="葡萄園事工教會相信什麼？聖經是神所默示的話語，耶穌基督為我們的罪死而復活，神呼召人悔改歸向祂，在基督裡得著新的生命。附相關經文。"
+  schema={[breadcrumbSchema([['首頁', '/'], ['我們的信仰', '/beliefs/']])]}
+>
+  <section class="page-hero field" aria-labelledby="page-title">
+    <div class="container">
+      <Breadcrumb items={[['首頁', '/']]} current="我們的信仰" />
+      <h1 id="page-title">以聖經為根基，<br />以基督為中心。</h1>
+      <p class="lead">{site.description}</p>
+    </div>
+  </section>
+
+  {beliefs.map((item, index) => (
+    <section class="creed" id={item.id} aria-labelledby={`${item.id}-title`}>
+      <div class:list={['creed-verses', `tone-${tones[index]}`]}>
+        {item.verses.map((id) => <Scripture id={id} vertical />)}
+      </div>
+      <div class="creed-text">
+        <h2 id={`${item.id}-title`}>{item.title}</h2>
+        <p class="lead">{item.copy}</p>
+        {item.id === 'cross' && <a class="text-link" href="/ministries/gospel-outreach/#faq">什麼是福音？</a>}
+        {item.id === 'scripture' && <a class="text-link" href="/ministries/bible-study/">我們為什麼看重查經</a>}
+        {item.id === 'new-life' && <a class="text-link" href={questionHref}>寫信問信仰問題</a>}
+      </div>
+    </section>
+  ))}
+
+  <BookingPanel title="想多認識信仰，歡迎寫信與我們聊聊。" />
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+// 一串葡萄：每一顆是一首原創詩歌。新增詩歌時自動重新排列。
+import { songs } from '../data/songs';
+
+const latest = songs[0];
+
+// 由上往下的列寬：w-1, w, w-1 … 1，交錯堆疊成一串
+let width = 1;
+while (width - 1 + (width * (width + 1)) / 2 < songs.length) width += 1;
+const rows: number[] = [];
+let left = songs.length;
+for (const size of [width - 1, ...Array.from({ length: width }, (_, i) => width - i)]) {
+  if (left <= 0) break;
+  rows.push(Math.min(size, left));
+  left -= size;
+}
+const step = 0.866;
+const height = 1 + (rows.length - 1) * step;
+const spots = rows.flatMap((count, row) =>
+  Array.from({ length: count }, (_, column) => ({
+    x: ((width - count) / 2 + column) / width,
+    y: (row * step) / height,
+    row,
+  })),
+);
+---
+
+<div class="cluster" data-cluster>
+  <div class="cluster-vine">
+    <svg class="cluster-stem" viewBox="0 0 700 120" aria-hidden="true">
+      <path d="M690 20C560 4 470 62 352 40"></path>
+      <path d="M352 40c-10 26-4 52 0 80"></path>
+      <path d="M352 40C300 30 262 6 222 22c-30 12-26 46 0 46 18 0 22-22 8-26"></path>
+    </svg>
+    <ul class="cluster-grapes" style={`--grape: ${100 / width}%; aspect-ratio: ${width} / ${height}`}>
+      {songs.map((song, index) => (
+        <li style={`left: ${spots[index].x * 100}%; top: ${spots[index].y * 100}%; --row: ${spots[index].row}`}>
+          <a
+            href={song.href}
+            data-grape
+            data-title={song.display}
+            data-sub={song.titleEn ?? song.subtitle ?? ''}
+            data-meta={`${song.date}，${song.length}`}
+            aria-current={index === 0 ? 'true' : undefined}
+          >
+            <img src={`https://i.ytimg.com/vi/${song.id}/mqdefault.jpg`} alt="" width="320" height="180" loading="lazy" decoding="async" />
+            <span class="visually-hidden">《{song.title}》</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="cluster-info">
+    <p class="cluster-title" data-cluster-title>《{latest.display}》</p>
+    <p class="cluster-sub" data-cluster-sub>{latest.titleEn ?? latest.subtitle}</p>
+    <p class="cluster-meta" data-cluster-meta>{latest.date}，{latest.length}</p>
+    <a class="button" href={latest.href} data-cluster-link>聽這首詩歌</a>
+  </div>
+</div>
+
+<script>
+  // 滑過或以鍵盤移到一顆葡萄時，旁邊顯示那首歌
+  const cluster = document.querySelector<HTMLElement>('[data-cluster]');
+  if (cluster) {
+    const set = (name: string, text: string) => {
+      const target = cluster.querySelector(`[data-cluster-${name}]`);
+      if (target) target.textContent = text;
+    };
+    const show = (event: Event) => {
+      const grape = (event.target as Element).closest<HTMLAnchorElement>('[data-grape]');
+      if (!grape || grape.hasAttribute('aria-current')) return;
+      cluster.querySelector('[data-grape][aria-current]')?.removeAttribute('aria-current');
+      grape.setAttribute('aria-current', 'true');
+      set('title', `《${grape.dataset.title}》`);
+      set('sub', grape.dataset.sub ?? '');
+      set('meta', grape.dataset.meta ?? '');
+      const link = cluster.querySelector<HTMLAnchorElement>('[data-cluster-link]');
+      if (link) link.href = grape.href;
+    };
+    cluster.addEventListener('pointerover', (event) => {
+      if (event.pointerType === 'mouse') show(event);
+    });
+    cluster.addEventListener('focusin', show);
+  }
+</script>

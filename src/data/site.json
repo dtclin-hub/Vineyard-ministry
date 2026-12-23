@@ -14,9 +14,11 @@
     "country": "Australia",
     "countryCode": "AU"
   },
+  "city": "澳洲布里斯本",
+  "language": "中文",
   "gatherings": [
-    { "name": "主日崇拜", "time": "時間待公布" },
-    { "name": "查經禱告會", "time": "時間待公布" }
+    { "id": "sunday-worship", "name": "主日崇拜", "time": "", "place": "", "mapUrl": "" },
+    { "id": "bible-study", "name": "查經禱告會", "time": "", "place": "", "mapUrl": "" }
   ],
   "tagline": "以聖經真理為根基 · 在基督裡得著新生命"
 }

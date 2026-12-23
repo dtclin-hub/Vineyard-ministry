@@ -7,16 +7,20 @@ interface Props {
 }
 
 const { items, title = '你可能想問的問題' } = Astro.props;
+const entries = items.map((item) => {
+  const [before, ...rest] = item.link ? item.answer.split(item.link.text) : [item.answer];
+  return { item, before, after: rest.join(item.link?.text) };
+});
 ---
 
 <section class="faq-section" id="faq" aria-labelledby="faq-title">
   <div class="container faq-grid">
     <h2 id="faq-title">{title}</h2>
     <div class="faq-list">
-      {items.map((item, index) => (
+      {entries.map(({ item, before, after }, index) => (
         <details open={index === 0}>
           <summary>{item.question}</summary>
-          <p>{item.answer}</p>
+          <p>{before}{item.link && <a href={item.link.href}>{item.link.text}</a>}{after}</p>
         </details>
       ))}
     </div>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  file?: { href: string; fileName: string; size: string };
+  /** 給播放器用：換歌時由程式更新 */
+  dynamic?: boolean;
+}
+const { file, dynamic = false } = Astro.props;
+---
+
+<a class="sheet-download" href={file?.href} download={file?.fileName} hidden={!file} data-sheet-link={dynamic ? '' : undefined}>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+    <path d="M14 2v6h6"></path>
+    <path d="M12 11v6M9 14.5l3 3 3-3"></path>
+  </svg>
+  <span>敬拜譜下載</span>
+  <span class="sheet-meta" data-sheet-meta={dynamic ? '' : undefined}>{file?.size ? `PDF，${file.size}` : 'PDF'}</span>
+</a>

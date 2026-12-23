@@ -1,131 +1,170 @@
 ---
-import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { Font, Image } from 'astro:assets';
 import SiteHeader from '../components/SiteHeader.astro';
 import site from '../data/site.json';
+import { channelUrl, songs } from '../data/songs';
+import { hasGathering, noGathering, openGatherings } from '../data/site';
 import logo from '../assets/images/logo.png';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
-  schema?: Record<string, unknown>;
+  schema?: Array<Record<string, unknown>>;
+  noindex?: boolean;
+  /** 分享圖的完整網址；沒給就用全站共用的 share.jpg */
+  image?: string;
+  imageSize?: [number, number];
 }
 
 const {
-  title = `${site.nameEn} | ${site.name}`,
-  description = site.description,
-  schema,
+  title = `${site.name} ${site.nameEn}｜布里斯本中文教會`,
+  description = `${site.name}（${site.nameEn}）是${site.city}的獨立${site.language}教會，傳揚耶穌基督十字架的救恩。${hasGathering ? '' : `${noGathering}，`}歡迎線上聽 ${songs.length} 首原創詩歌、下載敬拜譜，或寫信給我們。`,
+  schema = [],
+  noindex = false,
+  image,
+  imageSize = [1200, 630],
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, site.websiteUrl);
-const ogImage = new URL(logo.src, site.websiteUrl);
-const hasAddress = Boolean(site.address.street);
-const hasContact = Boolean(site.phoneDisplay || site.email);
+const ministries = (await getCollection('ministries')).sort((a, b) => a.data.order - b.data.order);
+const canonicalUrl = new URL(Astro.url.pathname, site.websiteUrl).href;
+const shareImage = new URL('/share.jpg', site.websiteUrl).href;
+const churchId = `${site.websiteUrl}/#church`;
+const poBox = site.address.street.match(/^PO Box (.+)$/i)?.[1];
 
-const churchSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'Church',
-  name: site.name,
-  alternateName: site.nameEn,
-  description: site.description,
-  url: site.websiteUrl,
-  logo: ogImage.href,
-  ...(site.phoneDisplay && { telephone: site.phoneDisplay }),
-  ...(site.email && { email: site.email }),
-  ...(hasAddress && {
+const siteSchema = [
+  {
+    // Church 在 schema.org 屬於「地點」，有實體聚會時才加上
+    '@type': hasGathering ? ['Church', 'Organization'] : 'Organization',
+    '@id': churchId,
+    name: site.name,
+    alternateName: site.nameEn,
+    description: site.description,
+    url: `${site.websiteUrl}/`,
+    logo: new URL(logo.src, site.websiteUrl).href,
+    image: shareImage,
+    ...(site.phoneDisplay && { telephone: site.phoneDisplay }),
+    email: site.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: site.address.street,
+      ...(poBox ? { postOfficeBoxNumber: poBox } : { streetAddress: site.address.street }),
       addressLocality: site.address.locality,
       addressRegion: site.address.region,
       postalCode: site.address.postalCode,
       addressCountry: site.address.countryCode,
     },
-  }),
-};
+    areaServed: { '@type': 'City', name: 'Brisbane' },
+    knowsLanguage: 'zh',
+    sameAs: [channelUrl],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${site.websiteUrl}/#website`,
+    name: site.name,
+    alternateName: site.nameEn,
+    url: `${site.websiteUrl}/`,
+    inLanguage: 'zh-Hant',
+    publisher: { '@id': churchId },
+  },
+];
+const graph = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [...siteSchema, ...schema],
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#4b2465" />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    <meta name="theme-color" content="#2b1638" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap"
-    />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--font-scripture" />
+    <slot name="head" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name} ${site.nameEn}`} />
+    <meta property="og:locale" content="zh_TW" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={ogImage} />
-    <title>{title}</title>
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(churchSchema)} />
-    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <meta property="og:image" content={image ?? shareImage} />
+    <meta property="og:image:width" content={String(imageSize[0])} />
+    <meta property="og:image:height" content={String(imageSize[1])} />
+    <meta property="og:image:alt" content={image ? title : `${site.name} ${site.nameEn}：在基督裡，得著新的生命。`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={graph} />
   </head>
   <body>
     <SiteHeader />
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-mast">
-          <Image src={logo} alt="" width={144} height={144} class="footer-logo" />
+          <Image src={logo} alt="" width={176} height={176} class="footer-logo" />
           <p class="footer-wordmark">
             <strong>{site.name}</strong>
-            <span class="footer-en">{site.nameEn}</span>
+            <span class="footer-en" lang="en">{site.nameEn}</span>
           </p>
           <p class="footer-tagline">
             {site.tagline.split(' · ').map((line) => <span>{line}</span>)}
           </p>
         </div>
-        <dl class="footer-facts">
-          <div>
-            <dt>聚會時間</dt>
-            {site.gatherings.map((item) => <dd>{item.name}<br />{item.time}</dd>)}
-          </div>
-          <div>
-            <dt>通訊地址</dt>
-            <dd>
-              {hasAddress ? (
-                <address>
-                  {site.address.street}<br />
-                  {site.address.locality} {site.address.region} {site.address.postalCode}<br />
-                  {site.address.country}
-                </address>
-              ) : (
-                '地點即將公布'
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>聯絡我們</dt>
-            <dd>
-              {hasContact ? (
-                <>
-                  {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
-                  {site.phoneDisplay && site.email && <br />}
-                  {site.email && <a class="footer-email" href={`mailto:${site.email}`}>{site.email}</a>}
-                </>
-              ) : (
-                '聯絡方式即將公布'
-              )}
-            </dd>
-          </div>
-        </dl>
+        <div class="footer-facts">
+          <section>
+            <h2>聚會</h2>
+            <ul>
+              {openGatherings.map((item) => <li>{item.name}：{item.time}<br />{item.place}</li>)}
+              {!hasGathering && <li>{noGathering}</li>}
+              <li>{site.city}，使用{site.language}</li>
+            </ul>
+          </section>
+          <section>
+            <h2>認識我們</h2>
+            <ul>
+              {ministries.map((item) => (
+                <li><a href={`/ministries/${item.id}/`}>{item.data.title}</a></li>
+              ))}
+              <li><a href="/songs/">原創詩歌</a></li>
+              <li><a href="/beliefs/">我們的信仰</a></li>
+              <li><a href="/visit/">聯絡我們</a></li>
+            </ul>
+          </section>
+          <section>
+            <h2>聯絡我們</h2>
+            <ul>
+              <li><a class="footer-email" href={`mailto:${site.email}`}>{site.email}</a></li>
+              {site.phoneDisplay && <li><a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a></li>}
+              <li>
+                <a href={channelUrl} target="_blank" rel="noopener">
+                  YouTube 頻道<span class="visually-hidden">（在新分頁開啟）</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+          <section>
+            <h2>通訊地址</h2>
+            <address lang="en">
+              {site.address.street}<br />
+              {site.address.locality} {site.address.region} {site.address.postalCode}<br />
+              {site.address.country}
+            </address>
+            {poBox && <p class="footer-hint">這是郵政信箱，不是聚會地點。</p>}
+          </section>
+        </div>
         <div class="footer-note">
-          <p>© {new Date().getFullYear()} {site.nameEn} {site.name}</p>
+          <p>© {new Date().getFullYear()} {site.name} {site.nameEn}</p>
           <p data-credits>
-            照片：<a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a>（CC BY-SA 4.0，Wikimedia Commons）
+            照片：<a href="https://commons.wikimedia.org/wiki/File:Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg">Frank Schulenburg</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，Wikimedia Commons，部分經裁切）
           </p>
         </div>
       </div>
