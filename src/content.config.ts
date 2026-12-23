@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import scripture from './data/scripture.json';
 
 const ministries = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/ministries' }),
@@ -13,8 +14,9 @@ const ministries = defineCollection({
     description: z.string(),
     when: z.string(),
     forWhom: z.string(),
-    verse: z.string(),
-    verseRef: z.string(),
+    /** src/data/scripture.json 裡的經文代號 */
+    verse: z.custom<keyof typeof scripture>((id) => typeof id === 'string' && id in scripture),
+    tone: z.enum(['plum', 'gold', 'bloom']),
     order: z.number(),
     seoTitle: z.string(),
     seoDescription: z.string(),

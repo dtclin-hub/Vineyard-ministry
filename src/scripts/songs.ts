@@ -1,37 +1,32 @@
-// 詩歌播放器：點封面或卡片直接在頁面上播放；按 Ctrl/⌘ 或中鍵仍會到 YouTube。
+// 詩歌播放器：點封面直接在頁面上播放；按 Ctrl/⌘ 或中鍵仍會開啟連結。
 const player = document.querySelector<HTMLElement>('[data-song-player]');
+const frame = player?.querySelector<HTMLElement>('[data-song-frame]');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function find<T extends Element>(selector: string) {
-  return player?.querySelector<T>(selector) ?? null;
-}
-
-const frame = find<HTMLElement>('[data-song-frame]');
-const poster = find<HTMLAnchorElement>('[data-song-poster]');
-const nowLabel = find<HTMLElement>('[data-song-status]');
-const title = find<HTMLElement>('[data-song-title]');
-const link = find<HTMLAnchorElement>('[data-song-link]');
-const sheet = find<HTMLAnchorElement>('[data-sheet-link]');
-const sheetMeta = find<HTMLElement>('[data-sheet-meta]');
-
-/** 更新播放器旁的歌名、YouTube 連結與敬拜譜。 */
-function describe(source: HTMLAnchorElement, statusText: string) {
-  const { songId, songName, sheetHref, sheetFile, sheetSize } = source.dataset;
-  if (nowLabel) nowLabel.textContent = statusText;
-  if (title) title.textContent = `《${songName}》`;
-  if (link) link.href = source.href;
+function describe(source: HTMLAnchorElement) {
+  const { songId, songName, songYoutube, sheetHref, sheetFile, sheetSize } = source.dataset;
+  const set = (name: string, text: string) => {
+    const target = player?.querySelector(`[data-${name}]`);
+    if (target) target.textContent = text;
+  };
+  set('song-status', '正在播放');
+  set('song-title', `《${songName}》`);
+  set('sheet-meta', sheetSize ? `PDF，${sheetSize}` : 'PDF');
+  const youtube = player?.querySelector<HTMLAnchorElement>('[data-song-link]');
+  if (youtube && songYoutube) youtube.href = songYoutube;
+  const cover = document.querySelector<HTMLAnchorElement>(`.song-cover[data-song-id="${songId}"]`);
+  const page = player?.querySelector<HTMLAnchorElement>('[data-song-page]');
+  if (page && cover) page.href = cover.href;
+  const sheet = player?.querySelector<HTMLAnchorElement>('[data-sheet-link]');
   if (sheet) {
     sheet.hidden = !sheetHref;
     if (sheetHref) {
       sheet.href = sheetHref;
       sheet.download = sheetFile ?? '';
-      if (sheetMeta) sheetMeta.textContent = sheetSize ? `PDF · ${sheetSize}` : 'PDF';
     }
   }
-  document.querySelectorAll<HTMLElement>('.song-card').forEach((card) => {
-    if (card.dataset.songId === songId) card.setAttribute('aria-current', 'true');
-    else card.removeAttribute('aria-current');
-  });
+  document.querySelector('.song-cover[aria-current]')?.removeAttribute('aria-current');
+  cover?.setAttribute('aria-current', 'true');
 }
 
 function play(source: HTMLAnchorElement) {
@@ -44,10 +39,8 @@ function play(source: HTMLAnchorElement) {
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   iframe.allowFullscreen = true;
   frame.replaceChildren(iframe);
-  describe(source, '正在播放');
+  describe(source);
   iframe.focus({ preventScroll: true });
-  // 詩歌頁的網址跟著換，複製網址就能分享這首歌
-  if (document.querySelector('[data-song-search]')) history.replaceState(null, '', `#song-${songId}`);
 }
 
 document.addEventListener('click', (event) => {
@@ -56,33 +49,12 @@ document.addEventListener('click', (event) => {
   if (!source || !player || !frame) return;
   event.preventDefault();
   play(source);
-  if (source !== poster) {
+  if (source.matches('.song-cover')) {
     player.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
   }
 });
 
-// 分享的網址（/songs/#song-影片代號）：先選好那首歌，等訪客自己按播放
-function selectFromHash() {
-  const id = location.hash.match(/^#song-([\w-]+)$/)?.[1];
-  const card = id && document.querySelector<HTMLAnchorElement>(`.song-card[data-song-id="${id}"]`);
-  if (!card || !poster || !frame) return;
-  Object.assign(poster.dataset, { songId: card.dataset.songId, songName: card.dataset.songName });
-  for (const key of ['sheetHref', 'sheetFile', 'sheetSize'] as const) {
-    if (card.dataset[key]) poster.dataset[key] = card.dataset[key];
-    else delete poster.dataset[key];
-  }
-  poster.href = card.href;
-  const cover = poster.querySelector<HTMLImageElement>('[data-song-cover]');
-  if (cover) cover.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-  const name = poster.querySelector('[data-poster-name]');
-  if (name) name.textContent = `《${card.dataset.songName}》`;
-  frame.replaceChildren(poster);
-  describe(card, '為你選的詩歌');
-}
-selectFromHash();
-window.addEventListener('hashchange', selectFromHash);
-
-// 詩歌搜尋（只在詩歌頁）
+// 詩歌搜尋（只在詩歌總覽頁）
 const search = document.querySelector<HTMLElement>('[data-song-search]');
 const input = search?.querySelector<HTMLInputElement>('input');
 if (search && input) {
@@ -105,4 +77,28 @@ if (search && input) {
   search.hidden = false;
   input.addEventListener('input', filter);
   if (input.value) filter();
+}
+
+// 分享這首歌：手機開啟系統分享選單，其他裝置複製網址
+const share = document.querySelector<HTMLButtonElement>('[data-share]');
+if (share) {
+  const label = share.textContent;
+  const canShare = matchMedia('(pointer: coarse)').matches && 'share' in navigator;
+  share.hidden = false;
+  share.addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    try {
+      if (canShare) {
+        await navigator.share({ title: document.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      share.textContent = '已複製網址';
+    } catch (error) {
+      // 使用者關掉分享選單不算失敗
+      if ((error as Error).name === 'AbortError') return;
+      share.textContent = '無法複製，請複製網址列的網址';
+    }
+    setTimeout(() => (share.textContent = label), 3000);
+  });
 }

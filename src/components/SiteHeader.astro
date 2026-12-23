@@ -6,11 +6,10 @@ import logo from '../assets/images/logo.png';
 
 const currentPath = Astro.url.pathname;
 const navItems = [
-  { href: '/#beliefs', label: '我們的信仰' },
+  { href: '/beliefs/', label: '我們的信仰' },
   { href: '/#ministries', label: '事工' },
   { href: '/songs/', label: '原創詩歌' },
-  { href: '/#visit', label: '第一次來訪' },
-  { href: '/#faq', label: '常見問題' },
+  { href: '/visit/', label: '第一次來訪' },
 ];
 const firstGathering = site.gatherings[0];
 ---
@@ -34,14 +33,14 @@ const firstGathering = site.gatherings[0];
       <ul id="site-menu" class="site-menu" popover="auto">
         {navItems.map((item) => (
           <li>
-            <a href={item.href} aria-current={item.href === currentPath ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={(item.href.endsWith('/') ? currentPath.startsWith(item.href) : item.href === '/#ministries' && currentPath.startsWith('/ministries/')) ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
       </ul>
     </nav>
 
     {firstGathering?.time ? (
-      <a class="header-call" href="/#visit">
+      <a class="header-call" href="/visit/">
         <span>{firstGathering.name}</span>
         <strong>{firstGathering.time}</strong>
       </a>

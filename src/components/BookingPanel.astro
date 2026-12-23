@@ -1,31 +1,32 @@
 ---
+import { Picture } from 'astro:assets';
 import site from '../data/site.json';
 import { askGatheringHref, mailTo, needsGatheringInfo } from '../data/site';
-import ArrowIcon from '../icons/ArrowIcon.astro';
+import Scripture from './Scripture.astro';
+import leaf from '../assets/images/vine-leaf.jpg';
 
 interface Props {
-  compact?: boolean;
   title?: string;
 }
 
-const { compact = false, title = '歡迎你來，與我們一同敬拜。' } = Astro.props;
+const { title = '歡迎你來，與我們一同敬拜。' } = Astro.props;
 const primary = needsGatheringInfo
   ? { href: askGatheringHref, label: '來信詢問聚會' }
-  : { href: '/#visit', label: '查看聚會時間' };
+  : { href: '/visit/', label: '查看聚會時間' };
 const secondary = needsGatheringInfo
-  ? { href: '/#visit', label: '第一次來會怎樣？' }
+  ? { href: '/visit/', label: '第一次來會怎樣？' }
   : { href: mailTo('來自網站的問候'), label: '寫信給我們' };
 ---
 
-<section class:list={['booking-panel', { 'booking-panel--compact': compact }]} aria-labelledby="booking-title">
-  <div class="container booking-inner">
-    <h2 id="booking-title">{title.split(/(?<=，)/).map((part) => <span class="phrase">{part}</span>)}</h2>
-    <div class="booking-copy">
-      <p>無論你是第一次接觸信仰，或是正在尋找屬靈的家，我們都誠心歡迎你。</p>
-      <p>「凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。」<cite>馬太福音 11:28</cite></p>
-    </div>
-    <div class="actions booking-actions">
-      <a class="button" href={primary.href}>{primary.label} <ArrowIcon /></a>
+<section class="invite field" aria-labelledby="invite-title">
+  <div class="invite-photo">
+    <Picture src={leaf} formats={['avif', 'webp']} width={960} quality={55} widths={[480, 720, 960]} sizes="(max-width: 60rem) 100vw, 42vw" alt="" loading="lazy" />
+  </div>
+  <div class="invite-copy">
+    <h2 id="invite-title">{title.split(/(?<=[，？])(?=.)/).map((part) => <span class="phrase">{part}</span>)}</h2>
+    <Scripture id="matthew-11-28" />
+    <div class="actions">
+      <a class="button" href={primary.href}>{primary.label}</a>
       <a class="text-link" href={secondary.href}>{secondary.label}</a>
       {site.phoneDisplay && <a class="text-link" href={`tel:${site.phoneHref}`}>來電 {site.phoneDisplay}</a>}
     </div>

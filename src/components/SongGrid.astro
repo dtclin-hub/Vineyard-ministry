@@ -1,53 +1,33 @@
 ---
-import songData from '../data/songs.json';
-import { sheetInfo } from '../data/sheets';
-
-interface Props {
-  /** 從第幾首開始（0 是最新的一首） */
-  from?: number;
-  limit?: number;
-}
-
-const { from = 0, limit = songData.songs.length } = Astro.props;
-const songs = songData.songs.slice(from, from + limit).map((song) => ({ ...song, sheetFile: sheetInfo(song) }));
+import { songs } from '../data/songs';
 ---
 
-<ul class="song-grid" data-song-list>
+{/* 封面按鈕在本頁播放；歌名連到那首歌自己的頁面 */}
+<ul class="song-grid">
   {songs.map((song) => (
     <li data-song-item data-search={[song.title, song.titleEn, song.subtitle].filter(Boolean).join(' ')}>
       <a
-        class="song-card"
-        href={`https://www.youtube.com/watch?v=${song.id}`}
+        class="song-cover"
+        href={song.href}
         data-song-id={song.id}
         data-song-name={song.title}
+        data-song-youtube={song.youtube}
         data-sheet-href={song.sheetFile?.href}
         data-sheet-file={song.sheetFile?.fileName}
         data-sheet-size={song.sheetFile?.size}
       >
-        <span class="song-thumb">
-          <img
-            src={`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`}
-            alt=""
-            width="480"
-            height="360"
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="song-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-          </span>
-        </span>
-        <span class="song-meta">
-          <h3>《{song.title}》</h3>
-          {song.titleEn && <span class="song-en" lang="en">{song.titleEn}</span>}
-          {song.subtitle && <span class="song-sub">{song.subtitle}</span>}
+        <img src={`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" />
+        <span class="song-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+          <span class="visually-hidden">播放《{song.title}》</span>
         </span>
       </a>
-      {song.sheetFile && (
-        <a class="song-sheet-link" href={song.sheetFile.href} download={song.sheetFile.fileName}>
-          敬拜譜下載<span class="visually-hidden">：《{song.title}》</span>（PDF）
-        </a>
-      )}
+      <div class="song-meta">
+        <h3><a href={song.href}>《{song.title}》</a></h3>
+        {song.titleEn && <p class="song-en" lang="en">{song.titleEn}</p>}
+        {song.subtitle && <p class="song-sub">{song.subtitle}</p>}
+        <p class="song-sub">{song.length}{song.sheetFile && '，附敬拜譜'}</p>
+      </div>
     </li>
   ))}
 </ul>

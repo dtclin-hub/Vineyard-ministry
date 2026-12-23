@@ -20,7 +20,13 @@ const glyphs = (() => {
   walk(fileURLToPath(new URL('./src/', import.meta.url)));
   return [...chars];
 })();
-const latinGlyphs = glyphs.filter((char) => char.codePointAt(0) < 0x250 || '’‘“”–—'.includes(char));
+// 楷書只用在經文與英文歌名
+const scriptureGlyphs = [
+  ...new Set([
+    ...glyphs.filter((char) => char.codePointAt(0) < 0x250 || '’‘“”–—'.includes(char)),
+    ...readFileSync(new URL('./src/data/scripture.json', import.meta.url), 'utf8').replace(/\s/g, ''),
+  ]),
+];
 
 export default defineConfig({
   site: 'https://vineyardministrychurch.org',
@@ -30,7 +36,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: 'Noto Serif TC',
       cssVariable: '--font-display',
-      weights: [700],
+      weights: [900],
       styles: ['normal'],
       fallbacks: ['Songti TC', 'PMingLiU', 'serif'],
       options: { experimental: { glyphs } },
@@ -46,12 +52,12 @@ export default defineConfig({
     },
     {
       provider: fontProviders.google(),
-      name: 'Cormorant Garamond',
-      cssVariable: '--font-outlier',
-      weights: [500],
+      name: 'LXGW WenKai TC',
+      cssVariable: '--font-scripture',
+      weights: [400],
       styles: ['normal'],
-      fallbacks: ['Georgia', 'serif'],
-      options: { experimental: { glyphs: latinGlyphs } },
+      fallbacks: ['BiauKai', 'DFKai-SB', 'serif'],
+      options: { experimental: { glyphs: scriptureGlyphs } },
     },
   ],
 });

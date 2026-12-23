@@ -1,50 +1,12 @@
 ---
-import site from '../data/site.json';
-import { askGatheringHref, askGatheringLabel, needsGatheringInfo } from '../data/site';
-import ArrowIcon from '../icons/ArrowIcon.astro';
-
-const steps = [
-  {
-    title: '輕鬆前來',
-    copy: '不需要任何準備，也不需要先認識任何人。穿著舒適、帶著好奇的心來就可以。',
-  },
-  {
-    title: '一同敬拜',
-    copy: '以詩歌讚美神、一同禱告，聆聽以聖經為本的講道信息。',
-  },
-  {
-    title: '彼此認識',
-    copy: '聚會後歡迎留下來，與弟兄姊妹聊聊，我們很樂意認識你。',
-  },
-  {
-    title: '繼續同行',
-    copy: '若你想更認識信仰，我們願意陪你一起讀聖經、回答你的問題。',
-  },
-];
+import { visitSteps } from '../data/content';
 ---
 
-<section class="first-visit" id="visit" aria-labelledby="first-visit-title">
-  <div class="container">
-    <div class="first-visit-head">
-      <h2 id="first-visit-title">耶穌等候你，<br />歡迎回家。</h2>
-      <div class="gathering">
-        <dl class="gathering-list">
-          {site.gatherings.map((item) => (
-            <div><dt>{item.name}</dt><dd>{item.time || `時間地點${askGatheringLabel}`}</dd></div>
-          ))}
-        </dl>
-        {needsGatheringInfo && (
-          <a class="button" href={askGatheringHref}>詢問聚會時間與地點 <ArrowIcon /></a>
-        )}
-      </div>
-    </div>
-    <ol class="steps-list">
-      {steps.map((step) => (
-        <li>
-          <h3>{step.title}</h3>
-          <p>{step.copy}</p>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
+<ol class="steps-list">
+  {visitSteps.map((step) => (
+    <li>
+      <h3>{step.title}</h3>
+      <p>{step.copy}</p>
+    </li>
+  ))}
+</ol>

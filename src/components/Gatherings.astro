@@ -1,0 +1,14 @@
+---
+import site from '../data/site.json';
+import { askGatheringHref, askGatheringLabel, needsGatheringInfo } from '../data/site';
+---
+
+<div class="gathering">
+  <dl class="fact-list">
+    {site.gatherings.map((item) => (
+      <div><dt>{item.name}</dt><dd>{item.time || askGatheringLabel}</dd></div>
+    ))}
+  </dl>
+  {needsGatheringInfo && <a class="button" href={askGatheringHref}>詢問聚會時間與地點</a>}
+  <slot />
+</div>

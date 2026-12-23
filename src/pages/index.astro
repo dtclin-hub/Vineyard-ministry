@@ -2,181 +2,107 @@
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Scripture from '../components/Scripture.astro';
+import Gatherings from '../components/Gatherings.astro';
 import FirstVisitSteps from '../components/FirstVisitSteps.astro';
-import FaqList from '../components/FaqList.astro';
+import GrapeCluster from '../components/GrapeCluster.astro';
 import BookingPanel from '../components/BookingPanel.astro';
-import SongPlayer from '../components/SongPlayer.astro';
-import SongGrid from '../components/SongGrid.astro';
-import ArrowIcon from '../icons/ArrowIcon.astro';
 import site from '../data/site.json';
-import { needsGatheringInfo } from '../data/site';
-import songData from '../data/songs.json';
+import { beliefs } from '../data/content';
+import { songs, totalLength } from '../data/songs';
 import vine from '../assets/images/vine-grapes.jpg';
 
 const ministries = (await getCollection('ministries')).sort((a, b) => a.data.order - b.data.order);
-
-const beliefs = [
-  {
-    title: '聖經真理',
-    copy: '我們相信聖經是神所默示的話語，是信仰與生活最高的準則，也是教會一切事工的根基。',
-    refs: ['提摩太後書 3:16'],
-  },
-  {
-    title: '十字架的救恩',
-    copy: '耶穌基督為我們的罪死在十字架上，第三天復活。救恩是神白白的恩典，不是靠行為賺取。',
-    refs: ['哥林多前書 15:3–4', '以弗所書 2:8'],
-  },
-  {
-    title: '回轉歸向神',
-    copy: '神呼召每一個人悔改，離開罪惡、轉向祂。凡接待祂、信祂名的人，就有權柄作神的兒女。',
-    refs: ['約翰福音 1:12'],
-  },
-  {
-    title: '基督裡的新生命',
-    copy: '若有人在基督裡，他就是新造的人。我們盼望與你一同在主裡扎根成長、結出果子。',
-    refs: ['哥林多後書 5:17'],
-  },
-];
-
-const faqs = [
-  ...(needsGatheringInfo
-    ? [
-        {
-          question: '聚會在什麼時間、什麼地點？',
-          answer: `請來信 ${site.email} 詢問最近的聚會時間與地點。網站上的 PO Box 是郵政信箱，不是聚會地點。`,
-        },
-      ]
-    : []),
-  {
-    question: '我不是基督徒，可以參加聚會嗎？',
-    answer: '非常歡迎！我們的聚會對所有人開放，無論你對信仰了解多少，都可以來看看、聽聽。',
-  },
-  {
-    question: '第一次來需要準備什麼？',
-    answer: '不需要特別準備，穿著舒適即可。有聖經可以帶來，沒有也沒關係。',
-  },
-  {
-    question: '葡萄園事工教會屬於哪個宗派？',
-    answer: '我們以聖經真理為根基，傳講耶穌基督十字架的救恩。若想進一步了解教會的信仰立場，歡迎來信詢問，或在聚會時與我們聊聊。',
-  },
-  {
-    question: '我想更認識耶穌，可以怎麼開始？',
-    answer: '可以從參加主日崇拜或查經聚會開始，也可以先寫信給我們，我們很樂意陪你一起讀聖經。',
-  },
-];
-
-const faqSchema = {
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: { '@type': 'Answer', text: item.answer },
-  })),
-};
 ---
 
-<BaseLayout schema={[faqSchema]}>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <h1 class="home-headline" id="hero-title"><span>在基督裡，</span><span>得著新的生命。</span></h1>
-        <p class="lead">{site.description}</p>
-        <div class="actions">
-          <a class="button" href="#visit">第一次來訪 <ArrowIcon /></a>
-          <a class="text-link" href="#beliefs">認識我們的信仰</a>
-        </div>
+<BaseLayout>
+  <section class="hero field" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 class="home-headline" id="hero-title"><span>在基督裡，</span><span>得著新的生命。</span></h1>
+      <p class="lead">{site.description}</p>
+      <div class="actions">
+        <a class="button" href="/visit/">第一次來訪</a>
+        <a class="text-link" href="/songs/">聽我們的詩歌</a>
       </div>
-      <figure class="hero-figure">
-        <div class="hero-photo">
-          <Picture
-            src={vine}
-            formats={['avif', 'webp']}
-            alt="葡萄枝上成串的葡萄"
-            width={1280}
-            quality={60}
-            widths={[480, 720, 960, 1280]}
-            sizes="(max-width: 60rem) 100vw, 40vw"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-        <figcaption class="hero-verse">
-          <blockquote>
-            <p>我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。</p>
-          </blockquote>
-          <cite>約翰福音 15:5</cite>
-        </figcaption>
-      </figure>
+    </div>
+    <div class="hero-figure">
+      <div class="hero-photo">
+        <Picture
+          src={vine}
+          formats={['avif', 'webp']}
+          alt="陽光下成串的葡萄與轉紅的葡萄葉"
+          width={1280}
+          quality={60}
+          widths={[480, 720, 960, 1280]}
+          sizes="(max-width: 60rem) 100vw, 55vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <Scripture id="john-15-5" vertical phrases={2} class="hero-banner" />
     </div>
   </section>
 
-  <section class="beliefs-section" id="beliefs" aria-labelledby="beliefs-title">
+  <section class="section first-visit" id="visit" aria-labelledby="first-visit-title">
     <div class="container">
-      <div class="section-head section-head--split">
-        <h2 id="beliefs-title">以聖經為根基，<br />以基督為中心。</h2>
-        <p class="lead">
-          葡萄園事工教會盼望忠心傳講神的話語，高舉耶穌基督的十字架，使人認識福音、回轉歸向神，並在主裡同被建造。
-        </p>
+      <div class="split-head">
+        <h2 id="first-visit-title">耶穌等候你，<br />歡迎回家。</h2>
+        <Gatherings />
       </div>
-      <ol class="belief-rows">
+      <FirstVisitSteps />
+      <p class="section-more" id="faq"><a class="text-link" href="/visit/#faq">第一次來，你可能想問的問題</a></p>
+    </div>
+  </section>
+
+  <section class="section tint" id="beliefs" aria-labelledby="beliefs-title">
+    <div class="container beliefs-grid">
+      <div class="beliefs-head">
+        <h2 id="beliefs-title">以聖經為根基，<br />以基督為中心。</h2>
+        <p class="lead">我們盼望忠心傳講神的話語，高舉耶穌基督的十字架，使人認識福音、回轉歸向神，並在主裡同被建造。</p>
+        <a class="text-link" href="/beliefs/">讀我們的信仰與經文</a>
+      </div>
+      <ol class="vine-list">
         {beliefs.map((item) => (
           <li>
-            <h3>{item.title}</h3>
+            <h3><a href={`/beliefs/#${item.id}`}>{item.title}</a></h3>
             <p>{item.copy}</p>
-            <p class="belief-refs">{item.refs.map((ref) => <cite>{ref}</cite>)}</p>
           </li>
         ))}
       </ol>
     </div>
   </section>
 
-  <section class="ministries-section" id="ministries" aria-labelledby="ministries-title">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <h2 id="ministries-title">常在主裡，<br />一同結果子。</h2>
-        <p class="lead">
-          透過敬拜、查經禱告與福音關懷，我們一同在真理上成長，也把基督的愛帶給身邊的人。
-        </p>
-      </div>
-      <div class="ministry-grid">
-        {ministries.map((ministry) => (
-          <article class="ministry-card">
-            <a href={`/ministries/${ministry.id}/`} aria-labelledby={`ministry-${ministry.id}`} aria-describedby={`ministry-${ministry.id}-text`}>
-              <span class="ministry-glyph" aria-hidden="true">{ministry.data.glyph}</span>
-              <h3 id={`ministry-${ministry.id}`}>{ministry.data.shortTitle}</h3>
-              <p id={`ministry-${ministry.id}-text`}>{ministry.data.summary}</p>
-              <span class="ministry-go"><ArrowIcon /></span>
-            </a>
-          </article>
-        ))}
-      </div>
+  <section class="ministries" id="ministries" aria-labelledby="ministries-title">
+    <div class="container ministries-head">
+      <h2 id="ministries-title">常在主裡，<br />一同結果子。</h2>
+      <p class="lead">透過敬拜、查經禱告與福音關懷，我們一同在真理上成長，也把基督的愛帶給身邊的人。</p>
+    </div>
+    <div class="ministry-panels">
+      {ministries.map((ministry) => (
+        <article class:list={['ministry-panel', `tone-${ministry.data.tone}`]}>
+          <span class="ministry-glyph" aria-hidden="true">{ministry.data.glyph}</span>
+          <div class="ministry-text">
+            <h3><a href={`/ministries/${ministry.id}/`}>{ministry.data.title}</a></h3>
+            <p>{ministry.data.summary}</p>
+          </div>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="songs-section" id="songs" aria-labelledby="songs-title">
+  <section class="section songs-section" id="songs" aria-labelledby="songs-title">
     <div class="container">
-      <div class="section-head section-head--split">
-        <div>
-          <h2 id="songs-title">葡萄園原創詩歌集</h2>
-          <p class="lead">用詩歌，向神獻上讚美。</p>
+      <div class="split-head">
+        <h2 id="songs-title">枝子上的果子：<br />{songs.length} 首原創詩歌</h2>
+        <div class="songs-intro">
+          <Scripture id="ephesians-5-19" />
+          <p>這些是葡萄園事工教會創作的敬拜詩歌，全部聽完{totalLength}。每一顆葡萄是一首歌，點一顆來聽。</p>
         </div>
-        <p>
-          「當用詩章、頌詞、靈歌彼此對說，口唱心和地讚美主。」（以弗所書 5:19）這些是葡萄園事工教會創作的福音詩歌，願它們陪伴你敬拜、禱告與默想。
-        </p>
       </div>
-      <SongPlayer />
-      <SongGrid from={1} limit={6} />
-      <div class="actions songs-more">
-        <a class="button" href="/songs/">全部 {songData.songs.length} 首原創詩歌 <ArrowIcon /></a>
-        <a class="text-link" href={songData.channelUrl} target="_blank" rel="noopener">
-          前往 YouTube 頻道<span class="visually-hidden">（在新分頁開啟）</span>
-        </a>
-      </div>
+      <GrapeCluster />
+      <p class="section-more"><a class="text-link" href="/songs/">看全部詩歌與敬拜譜下載</a></p>
     </div>
   </section>
 
-  <FirstVisitSteps />
-
-  <FaqList items={faqs} />
   <BookingPanel />
 </BaseLayout>

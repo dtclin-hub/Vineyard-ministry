@@ -3,6 +3,36 @@
   "mode": "redesign",
   "depth": "full",
   "scope": "site",
+  "shape": "colour walls",
+  "theme": "brand",
+  "axes": "light/heavy-serif/plum-gold-bloom",
+  "hero": "photo bleed with hung scripture banner",
+  "nav": "three-part bar",
+  "footer": "mast",
+  "imagery": "photo + song covers",
+  "photos": [
+   "Ripe_Zinfandel_grapes_in_Dry_Creek_Valley-8958.jpg"
+  ],
+  "entry": "banner unroll",
+  "fingerprint": "hero/steps/vine/walls/cluster/band",
+  "sections": [
+   "hero",
+   "steps",
+   "vine list",
+   "colour walls",
+   "cluster",
+   "band",
+   "footer"
+  ],
+  "signature": "a grape cluster, one grape per original song",
+  "waived": [],
+  "prompt": "a small Chinese-speaking church in Brisbane",
+  "date": "2026-12-23"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
   "shape": "kept sequence, recomposed",
   "theme": "brand",
   "axes": "light/roman-serif/chromatic-plum",

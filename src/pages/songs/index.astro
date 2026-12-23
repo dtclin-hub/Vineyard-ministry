@@ -1,77 +1,64 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BookingPanel from '../../components/BookingPanel.astro';
 import SongPlayer from '../../components/SongPlayer.astro';
 import SongGrid from '../../components/SongGrid.astro';
+import SheetDownload from '../../components/SheetDownload.astro';
 import site from '../../data/site.json';
-import songData from '../../data/songs.json';
-import { sheetInfo } from '../../data/sheets';
+import { channelName, channelUrl, songs, totalLength } from '../../data/songs';
 
-const total = songData.songs.length;
-const sheets = songData.songs.flatMap((song) => {
-  const file = sheetInfo(song);
-  return file ? [{ ...song, file }] : [];
-});
-
+const sheets = songs.filter((song) => song.sheetFile);
 const pageSchema = {
   '@type': 'MusicPlaylist',
-  name: '葡萄園原創詩歌集 Vineyard Original Worship Collection',
+  name: channelName,
   url: `${site.websiteUrl}/songs/`,
-  numTracks: total,
-  track: songData.songs.map((song) => ({
+  numTracks: songs.length,
+  track: songs.map((song) => ({
     '@type': 'MusicRecording',
     name: song.title,
     ...(song.titleEn && { alternateName: song.titleEn }),
-    url: `https://www.youtube.com/watch?v=${song.id}`,
-    image: `https://i.ytimg.com/vi/${song.id}/maxresdefault.jpg`,
-    byArtist: { '@type': 'MusicGroup', name: site.name, url: `${site.websiteUrl}/` },
+    url: `${site.websiteUrl}${song.href}`,
+    duration: song.duration,
+    byArtist: { '@id': `${site.websiteUrl}/#church` },
   })),
 };
 ---
 
 <BaseLayout
-  title={`葡萄園原創詩歌：線上聽 ${total} 首敬拜詩歌、下載敬拜譜 | ${site.name}`}
-  description={`葡萄園事工教會創作的 ${total} 首中文敬拜詩歌，可在線上觀看與收聽，包括《${songData.songs[0].title}》《常常喜樂》《願主賜福給你》，並提供敬拜譜 PDF 下載。`}
+  title={`葡萄園原創詩歌：線上聽 ${songs.length} 首敬拜詩歌、下載敬拜譜 | ${site.name}`}
+  description={`葡萄園事工教會創作的 ${songs.length} 首中文敬拜詩歌，可在線上觀看與收聽，包括《${songs[0].title}》《常常喜樂》《願主賜福給你》，並提供敬拜譜 PDF 下載。`}
   schema={[pageSchema]}
 >
   <link slot="head" rel="preconnect" href="https://i.ytimg.com" />
-  <section class="songs-hero" aria-labelledby="songs-page-title">
+  <section class="songs-hero field" aria-labelledby="page-title">
     <div class="container songs-hero-grid">
       <div class="songs-hero-copy">
-        <h1 id="songs-page-title">葡萄園原創詩歌<span class="title-sub title-sub--en" lang="en">Vineyard Original Worship Collection</span></h1>
-        <p class="lead">
-          共 {total} 首原創敬拜詩歌，點選任一首就能在本頁播放。想收到新的詩歌，歡迎訂閱 YouTube 頻道。
-        </p>
-        <a class="text-link" href={songData.channelUrl} target="_blank" rel="noopener">
-          前往 YouTube 頻道<span class="visually-hidden">（在新分頁開啟）</span>
+        <h1 id="page-title">葡萄園<br />原創詩歌</h1>
+        <p class="hero-en" lang="en">Vineyard Original Worship Collection</p>
+        <p class="lead">{songs.length} 首敬拜詩歌，{totalLength}。點封面就在這裡播放，點歌名可以看那首歌的頁面。</p>
+        <a class="text-link" href={channelUrl} target="_blank" rel="noopener">
+          訂閱 YouTube 頻道<span class="visually-hidden">（在新分頁開啟）</span>
         </a>
       </div>
-      <SongPlayer priority />
+      <SongPlayer song={songs[0]} />
     </div>
   </section>
 
   {sheets.length > 0 && (
-    <section class="sheets-section" id="sheets" aria-labelledby="sheets-title">
+    <section class="sheets tone-gold" id="sheets" aria-labelledby="sheets-title">
       <div class="container sheets-inner">
         <div>
           <h2 id="sheets-title">敬拜譜下載</h2>
           <p>歡迎其他教會與敬拜團下載使用。我們先從《{sheets[sheets.length - 1].title}》開始，其他詩歌的敬拜譜會陸續加入。</p>
         </div>
-        <ul class="sheet-list">
+        <ul>
           {sheets.map((song) => (
             <li>
-              <span class="sheet-name">
-                <strong>《{song.title}》</strong>
-                {song.titleEn && <span class="song-en" lang="en">{song.titleEn}</span>}
-              </span>
-              <a class="sheet-download" href={song.file.href} download={song.file.fileName}>
-                <svg class="sheet-download-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <path d="M14 2v6h6"></path>
-                  <path d="M12 11v6M9 14.5l3 3 3-3"></path>
-                </svg>
-                <span>下載<span class="visually-hidden">《{song.title}》敬拜譜</span></span>
-                <span class="sheet-download-meta">{song.file.size ? `PDF · ${song.file.size}` : 'PDF'}</span>
-              </a>
+              <div>
+                <p class="sheet-title"><a href={song.href}>《{song.title}》</a></p>
+                {song.sheetInfo && <p>{song.sheetInfo}</p>}
+              </div>
+              <SheetDownload file={song.sheetFile} />
             </li>
           ))}
         </ul>
@@ -79,20 +66,22 @@ const pageSchema = {
     </section>
   )}
 
-  <section class="songs-list" aria-labelledby="songs-list-title">
+  <section class="section songs-list" aria-labelledby="songs-list-title">
     <div class="container">
       <div class="songs-list-head">
         <h2 id="songs-list-title">全部詩歌</h2>
         <search class="song-search" data-song-search hidden>
           <label for="song-query">搜尋歌名</label>
           <input id="song-query" type="search" autocomplete="off" enterkeyhint="search" />
-          <p class="song-search-result" role="status" data-song-result></p>
+          <p role="status" data-song-result></p>
         </search>
       </div>
       <SongGrid />
-      <p class="songs-empty" data-song-empty hidden>
-        沒有符合的詩歌。換一個字試試，或到 <a href={songData.channelUrl} target="_blank" rel="noopener">YouTube 頻道</a> 找找看。
+      <p data-song-empty hidden>
+        沒有符合的詩歌。換一個字試試，或到 <a href={channelUrl} target="_blank" rel="noopener">YouTube 頻道</a> 找找看。
       </p>
     </div>
   </section>
+
+  <BookingPanel title="喜歡這些詩歌，歡迎來一同敬拜。" />
 </BaseLayout>

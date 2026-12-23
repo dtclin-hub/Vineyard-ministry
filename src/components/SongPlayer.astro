@@ -1,69 +1,59 @@
 ---
-import songData from '../data/songs.json';
-import { sheetInfo } from '../data/sheets';
+import SheetDownload from './SheetDownload.astro';
+import type { SongEntry } from '../data/songs';
 
 interface Props {
-  songId?: string;
-  /** 播放器在第一個畫面時設為 true，封面會優先載入 */
-  priority?: boolean;
+  song: SongEntry;
+  /** 只放影片，不放旁邊的歌名與連結 */
+  bare?: boolean;
 }
 
-const { songId = songData.songs[0]?.id, priority = false } = Astro.props;
-const song = songData.songs.find((item) => item.id === songId) ?? songData.songs[0];
-const sheet = song ? sheetInfo(song) : undefined;
+const { song, bare = false } = Astro.props;
 ---
 
-{song && (
-  <div class="song-player" data-song-player>
-    <div class="song-player-layout">
-      {/* 先只放封面，按下播放才載入 YouTube；沒有 JavaScript 時連到 YouTube */}
-      <div class="song-player-frame" data-song-frame>
-        <a
-          class="song-poster"
-          href={`https://www.youtube.com/watch?v=${song.id}`}
-          data-song-poster
-          data-song-id={song.id}
-          data-song-name={song.title}
-          data-sheet-href={sheet?.href}
-          data-sheet-file={sheet?.fileName}
-          data-sheet-size={sheet?.size}
-        >
-          <img
-            src={`https://i.ytimg.com/vi/${song.id}/maxresdefault.jpg`}
-            alt=""
-            width="1280"
-            height="720"
-            loading={priority ? 'eager' : 'lazy'}
-            fetchpriority={priority ? 'high' : undefined}
-            data-song-cover
-          />
-          <span class="song-poster-play">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
-            播放<span class="visually-hidden" data-poster-name>《{song.title}》</span>
-          </span>
+<div class="song-player" data-song-player>
+  {/* 先只放封面，按下播放才載入 YouTube；沒有 JavaScript 時連到 YouTube */}
+  <div class="song-frame" data-song-frame>
+    <a
+      class="song-poster"
+      href={song.youtube}
+      data-song-poster
+      data-song-id={song.id}
+      data-song-name={song.title}
+      data-song-youtube={song.youtube}
+      data-sheet-href={song.sheetFile?.href}
+      data-sheet-file={song.sheetFile?.fileName}
+      data-sheet-size={song.sheetFile?.size}
+    >
+      <img
+        src={song.cover}
+        srcset={`https://i.ytimg.com/vi/${song.id}/sddefault.jpg 640w, ${song.cover} 1280w`}
+        sizes="(max-width: 60rem) 88vw, 56rem"
+        alt=""
+        width="1280"
+        height="720"
+        fetchpriority="high"
+      />
+      <span class="song-poster-play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+        播放<span class="visually-hidden">《{song.title}》</span>
+      </span>
+    </a>
+  </div>
+  {!bare && (
+    <div class="song-now">
+      <p class="song-status" data-song-status>最新詩歌</p>
+      <p class="song-now-title" data-song-title>《{song.title}》</p>
+      <div class="actions">
+        <a class="text-link" href={song.href} data-song-page>這首歌的頁面</a>
+        <a class="text-link" href={song.youtube} target="_blank" rel="noopener" data-song-link>
+          在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
         </a>
-      </div>
-      <div class="song-player-caption">
-        <span class="now-label" data-song-status>最新詩歌</span>
-        <strong data-song-title>《{song.title}》</strong>
-        <div class="song-player-actions">
-          <a href={`https://www.youtube.com/watch?v=${song.id}`} target="_blank" rel="noopener" data-song-link>
-            在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
-          </a>
-          <a class="sheet-download" href={sheet?.href} download={sheet?.fileName} hidden={!sheet} data-sheet-link>
-            <svg class="sheet-download-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <path d="M14 2v6h6"></path>
-              <path d="M12 11v6M9 14.5l3 3 3-3"></path>
-            </svg>
-            <span>敬拜譜下載</span>
-            <span class="sheet-download-meta" data-sheet-meta>{sheet?.size ? `PDF · ${sheet.size}` : 'PDF'}</span>
-          </a>
-        </div>
+        <SheetDownload file={song.sheetFile} dynamic />
       </div>
     </div>
-  </div>
-)}
+  )}
+</div>
 
 <script>
   import '../scripts/songs';

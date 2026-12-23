@@ -1,0 +1,24 @@
+---
+import scripture from '../data/scripture.json';
+
+interface Props {
+  id: keyof typeof scripture;
+  /** 直排：每個語句一行，由右往左讀 */
+  vertical?: boolean;
+  /** 只引用開頭幾個語句 */
+  phrases?: number;
+  class?: string;
+}
+
+const { id, vertical = false, phrases, class: className } = Astro.props;
+const verse = scripture[id];
+// 在標點後斷句，換行時不會把詞拆開
+const parts = verse.text.split(/(?<=[，；。])/).slice(0, phrases);
+---
+
+<figure class:list={['scripture', { 'scripture--vertical': vertical }, className]}>
+  <blockquote>
+    <p>{parts.map((part) => <span class="phrase">{part}</span>)}</p>
+  </blockquote>
+  <figcaption><cite>{verse.ref}</cite></figcaption>
+</figure>
