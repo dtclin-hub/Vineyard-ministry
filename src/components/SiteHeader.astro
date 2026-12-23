@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import site from '../data/site.json';
-import { askGatheringHref } from '../data/site';
+import { askGatheringHref, gatherings, mailTo } from '../data/site';
 import logo from '../assets/images/logo.png';
 
 const currentPath = Astro.url.pathname;
@@ -11,7 +11,7 @@ const navItems = [
   { href: '/songs/', label: '原創詩歌' },
   { href: '/visit/', label: '第一次來訪' },
 ];
-const firstGathering = site.gatherings[0];
+const firstGathering = gatherings.find((item) => item.complete);
 ---
 
 <header class="site-header">
@@ -36,10 +36,11 @@ const firstGathering = site.gatherings[0];
             <a href={item.href} aria-current={(item.href.endsWith('/') ? currentPath.startsWith(item.href) : item.href === '/#ministries' && currentPath.startsWith('/ministries/')) ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
+        <li class="menu-contact"><a href={mailTo('來自網站的問候')}>寫信給我們</a></li>
       </ul>
     </nav>
 
-    {firstGathering?.time ? (
+    {firstGathering ? (
       <a class="header-call" href="/visit/">
         <span>{firstGathering.name}</span>
         <strong>{firstGathering.time}</strong>

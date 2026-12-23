@@ -1,6 +1,7 @@
 import site from './site.json';
-import { needsGatheringInfo } from './site';
+import { gatherings, missingInfo } from './site';
 import type { FaqItem } from '../types/site';
+import type { Song } from './songs';
 
 type VerseId = keyof typeof import('./scripture.json');
 
@@ -38,22 +39,21 @@ export const visitSteps = [
   { title: '繼續同行', copy: '若你想更認識信仰，我們願意陪你一起讀聖經、回答你的問題。' },
 ];
 
+const whenAndWhere = [
+  ...gatherings.map((item) => `${item.name}：${item.time || item.frequency}${item.place ? `，${item.place}` : ''}。`),
+  missingInfo && `還沒列出的${missingInfo}，請來信 ${site.email} 詢問。`,
+  '網站上的 PO Box 是郵政信箱，不是聚會地點。',
+].filter(Boolean).join('');
+
 export const visitFaqs: FaqItem[] = [
-  ...(needsGatheringInfo
-    ? [
-        {
-          question: '聚會在什麼時間、什麼地點？',
-          answer: `請來信 ${site.email} 詢問最近的聚會時間與地點。網站上的 PO Box 是郵政信箱，不是聚會地點。`,
-        },
-      ]
-    : []),
+  { question: '聚會在什麼時間、什麼地點？', answer: whenAndWhere },
   {
     question: '我不是基督徒，可以參加聚會嗎？',
     answer: '非常歡迎！我們的聚會對所有人開放，無論你對信仰了解多少，都可以來看看、聽聽。',
   },
   {
     question: '第一次來需要準備什麼？',
-    answer: '不需要特別準備，穿著舒適即可。有聖經可以帶來，沒有也沒關係。',
+    answer: '不需要特別準備，穿著舒適即可。有聖經可以帶來，沒有的話現場也可以借用。',
   },
   {
     question: '禱告的時候一定要開口嗎？',
@@ -61,11 +61,11 @@ export const visitFaqs: FaqItem[] = [
   },
   {
     question: '葡萄園事工教會屬於哪個宗派？',
-    answer: '我們以聖經真理為根基，傳講耶穌基督十字架的救恩。若想進一步了解教會的信仰立場，歡迎來信詢問，或在聚會時與我們聊聊。',
+    answer: '我們以聖經真理為根基，傳講耶穌基督十字架的救恩。若想進一步了解教會的信仰立場，歡迎在聚會後與牧者聊聊，也可以來信詢問。',
   },
   {
     question: '我想更認識耶穌，可以怎麼開始？',
-    answer: '可以從參加主日崇拜或查經聚會開始，也可以先寫信給我們，我們很樂意陪你一起讀聖經。',
+    answer: '可以從參加主日崇拜或查經禱告會開始，也可以先寫信給我們，我們很樂意陪你一起讀聖經。',
   },
 ];
 
@@ -87,3 +87,24 @@ export const breadcrumbSchema = (items: Array<[name: string, path: string]>) => 
     item: `${site.websiteUrl}${path}`,
   })),
 });
+
+const lyricRoles = ['詞曲', '作詞', '原詞', '改編詞'];
+const musicRoles = ['詞曲', '作曲'];
+
+/** 詞曲作者的結構化資料，只列影片說明有寫的人。 */
+export const compositionSchema = (song: Pick<Song, 'title' | 'credits'>) => {
+  const people = (roles: string[]) => [
+    ...new Set((song.credits ?? []).filter(([role]) => roles.includes(role)).flatMap(([, name]) => name.split('、'))),
+  ].map((name) => (name === site.name ? { '@id': `${site.websiteUrl}/#church` } : { '@type': 'Person', name }));
+  const lyricist = people(lyricRoles);
+  const composer = people(musicRoles);
+  if (!lyricist.length && !composer.length) return {};
+  return {
+    recordingOf: {
+      '@type': 'MusicComposition',
+      name: song.title,
+      ...(lyricist.length && { lyricist }),
+      ...(composer.length && { composer }),
+    },
+  };
+};

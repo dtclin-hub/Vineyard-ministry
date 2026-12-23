@@ -5,7 +5,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import SheetDownload from '../../components/SheetDownload.astro';
 import SongPlayer from '../../components/SongPlayer.astro';
 import site from '../../data/site.json';
-import { breadcrumbSchema } from '../../data/content';
+import { breadcrumbSchema, compositionSchema } from '../../data/content';
 import { songs } from '../../data/songs';
 
 export function getStaticPaths() {
@@ -18,7 +18,7 @@ export function getStaticPaths() {
 
 const { song, next } = Astro.props;
 const names = [`《${song.title}》`, song.titleEn].filter(Boolean).join(' ');
-const description = `線上聽葡萄園事工教會原創敬拜詩歌${names}${song.subtitle ? `：${song.subtitle}` : ''}。影片長度 ${song.length}，${song.date}發布${song.sheetFile ? '，並提供敬拜譜 PDF 下載' : ''}。`;
+const description = `線上聽葡萄園事工教會原創敬拜詩歌${names}${song.subtitle ? `：${song.subtitle}` : ''}。${song.creditLine ? `${song.creditLine}。` : ''}影片長度 ${song.length}，${song.date}發布${song.sheetFile ? '，並提供敬拜譜 PDF 下載' : ''}。`;
 const url = `${site.websiteUrl}${song.href}`;
 
 const videoSchema = {
@@ -32,6 +32,13 @@ const videoSchema = {
   embedUrl: `https://www.youtube-nocookie.com/embed/${song.id}`,
   inLanguage: 'zh-Hant',
   publisher: { '@id': `${site.websiteUrl}/#church` },
+  about: {
+    '@type': 'MusicRecording',
+    name: song.title,
+    ...(song.titleEn && { alternateName: song.titleEn }),
+    duration: song.duration,
+    ...compositionSchema(song),
+  },
 };
 ---
 
@@ -53,13 +60,14 @@ const videoSchema = {
           {song.titleEn && <p class="hero-en" lang="en">{song.titleEn}</p>}
           {song.subtitle && <p class="lead">{song.subtitle}</p>}
           <dl class="fact-list">
+            {song.credits?.map(([role, name]) => <div><dt>{role}</dt><dd>{name}</dd></div>)}
             <div><dt>長度</dt><dd>{song.length}</dd></div>
             <div><dt>發布日期</dt><dd><time datetime={song.published}>{song.date}</time></dd></div>
             {song.sheetInfo && <div><dt>敬拜譜</dt><dd>{song.sheetInfo}</dd></div>}
           </dl>
           <div class="actions">
             <SheetDownload file={song.sheetFile} />
-            <button class="text-link" type="button" data-share hidden>分享這首歌</button>
+            <button class="text-link" type="button" data-share data-needs-js>分享這首歌</button>
             <a class="text-link" href={song.youtube} target="_blank" rel="noopener">
               在 YouTube 觀看<span class="visually-hidden">（在新分頁開啟）</span>
             </a>

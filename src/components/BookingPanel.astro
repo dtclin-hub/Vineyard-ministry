@@ -1,7 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
 import site from '../data/site.json';
-import { askGatheringHref, mailTo, needsGatheringInfo } from '../data/site';
+import { askGatheringHref, askSubject, hasCompleteGathering, mailTo } from '../data/site';
+import EmailCopy from './EmailCopy.astro';
 import Scripture from './Scripture.astro';
 import leaf from '../assets/images/vine-leaf.jpg';
 
@@ -10,12 +11,12 @@ interface Props {
 }
 
 const { title = '歡迎你來，與我們一同敬拜。' } = Astro.props;
-const primary = needsGatheringInfo
-  ? { href: askGatheringHref, label: '來信詢問聚會' }
-  : { href: '/visit/', label: '查看聚會時間' };
-const secondary = needsGatheringInfo
-  ? { href: '/visit/', label: '第一次來會怎樣？' }
-  : { href: mailTo('來自網站的問候'), label: '寫信給我們' };
+const primary = hasCompleteGathering
+  ? { href: '/visit/', label: '查看聚會時間與地點' }
+  : { href: askGatheringHref, label: `來信詢問${askSubject}` };
+const secondary = hasCompleteGathering
+  ? { href: mailTo('來自網站的問候'), label: '寫信給我們' }
+  : { href: '/visit/', label: '第一次來會怎樣？' };
 ---
 
 <section class="invite field" aria-labelledby="invite-title">
@@ -30,5 +31,6 @@ const secondary = needsGatheringInfo
       <a class="text-link" href={secondary.href}>{secondary.label}</a>
       {site.phoneDisplay && <a class="text-link" href={`tel:${site.phoneHref}`}>來電 {site.phoneDisplay}</a>}
     </div>
+    <EmailCopy />
   </div>
 </section>

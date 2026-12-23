@@ -5,6 +5,7 @@ import SongPlayer from '../../components/SongPlayer.astro';
 import SongGrid from '../../components/SongGrid.astro';
 import SheetDownload from '../../components/SheetDownload.astro';
 import site from '../../data/site.json';
+import { compositionSchema } from '../../data/content';
 import { channelName, channelUrl, songs, totalLength } from '../../data/songs';
 
 const sheets = songs.filter((song) => song.sheetFile);
@@ -19,14 +20,14 @@ const pageSchema = {
     ...(song.titleEn && { alternateName: song.titleEn }),
     url: `${site.websiteUrl}${song.href}`,
     duration: song.duration,
-    byArtist: { '@id': `${site.websiteUrl}/#church` },
+    ...compositionSchema(song),
   })),
 };
 ---
 
 <BaseLayout
   title={`葡萄園原創詩歌：線上聽 ${songs.length} 首敬拜詩歌、下載敬拜譜 | ${site.name}`}
-  description={`葡萄園事工教會創作的 ${songs.length} 首中文敬拜詩歌，可在線上觀看與收聽，包括《${songs[0].title}》《常常喜樂》《願主賜福給你》，並提供敬拜譜 PDF 下載。`}
+  description={`葡萄園事工教會的 ${songs.length} 首原創敬拜詩歌，可在線上觀看與收聽，包括《${songs[0].title}》《常常喜樂》《願主賜福給你》，並提供敬拜譜 PDF 下載。`}
   schema={[pageSchema]}
 >
   <link slot="head" rel="preconnect" href="https://i.ytimg.com" />

@@ -4,7 +4,7 @@ import { Font, Image } from 'astro:assets';
 import SiteHeader from '../components/SiteHeader.astro';
 import site from '../data/site.json';
 import { channelUrl, songs } from '../data/songs';
-import { askGatheringHref, askGatheringLabel } from '../data/site';
+import { gatherings } from '../data/site';
 import logo from '../assets/images/logo.png';
 import '../styles/global.css';
 
@@ -19,8 +19,8 @@ interface Props {
 }
 
 const {
-  title = `${site.name} ${site.nameEn}｜澳洲${site.address.city} ${site.address.locality}`,
-  description = `${site.name}（${site.nameEn}），澳洲${site.address.city} ${site.address.locality}。以聖經真理為根基，傳揚耶穌基督十字架的救恩。歡迎第一次來訪的朋友，也歡迎收聽 ${songs.length} 首原創詩歌。`,
+  title = `${site.name} ${site.nameEn}｜在基督裡，得著新的生命`,
+  description = `${site.name}（${site.nameEn}）以聖經真理為根基，傳揚耶穌基督十字架的救恩。歡迎第一次來訪的朋友，也歡迎收聽 ${songs.length} 首原創詩歌。`,
   schema = [],
   noindex = false,
   image,
@@ -120,9 +120,11 @@ const graph = JSON.stringify({
           <section>
             <h2>聚會</h2>
             <ul>
-              {site.gatherings.map((item) => (
+              {gatherings.map((item) => (
                 <li>
-                  {item.name}：{item.time || <a href={askGatheringHref}>{askGatheringLabel}</a>}
+                  {item.name}：{item.time || item.frequency}
+                  {item.place && <><br />{item.place}</>}
+                  {!item.complete && <><br /><a href={item.askHref}>來信詢問{item.missing}</a></>}
                 </li>
               ))}
             </ul>

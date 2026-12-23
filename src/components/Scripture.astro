@@ -12,13 +12,16 @@ interface Props {
 
 const { id, vertical = false, phrases, class: className } = Astro.props;
 const verse = scripture[id];
-// 在標點後斷句，換行時不會把詞拆開
-const parts = verse.text.split(/(?<=[，；。])/).slice(0, phrases);
+// 每個語句（，；。）裡再分成不可拆開的詞組：頓號後，或資料裡用 / 標出的地方才能換行
+const parts = verse.text
+  .split(/(?<=[，；。])/)
+  .slice(0, phrases)
+  .map((phrase) => phrase.split(/(?<=、)|\//));
 ---
 
 <figure class:list={['scripture', { 'scripture--vertical': vertical }, className]}>
   <blockquote>
-    <p>{parts.map((part) => <span class="phrase">{part}</span>)}</p>
+    <p>{parts.map((part) => <span class="clause">{part.map((unit) => <span class="phrase">{unit}</span>)}</span>)}</p>
   </blockquote>
   <figcaption><cite>{verse.ref}</cite></figcaption>
 </figure>

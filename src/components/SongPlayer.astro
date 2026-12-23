@@ -21,6 +21,7 @@ const { song, bare = false } = Astro.props;
       data-song-id={song.id}
       data-song-name={song.title}
       data-song-youtube={song.youtube}
+      data-song-credits={song.creditLine}
       data-sheet-href={song.sheetFile?.href}
       data-sheet-file={song.sheetFile?.fileName}
       data-sheet-size={song.sheetFile?.size}
@@ -44,6 +45,7 @@ const { song, bare = false } = Astro.props;
     <div class="song-now">
       <p class="song-status" data-song-status>最新詩歌</p>
       <p class="song-now-title" data-song-title>《{song.title}》</p>
+      <p class="song-status" data-song-credit>{song.creditLine}</p>
       <div class="actions">
         <a class="text-link" href={song.href} data-song-page>這首歌的頁面</a>
         <a class="text-link" href={song.youtube} target="_blank" rel="noopener" data-song-link>

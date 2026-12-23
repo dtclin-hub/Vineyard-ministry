@@ -1,3 +1,5 @@
+import { toSimplified } from './simplified';
+
 // 詩歌播放器：點封面直接在頁面上播放；按 Ctrl/⌘ 或中鍵仍會開啟連結。
 const player = document.querySelector<HTMLElement>('[data-song-player]');
 const frame = player?.querySelector<HTMLElement>('[data-song-frame]');
@@ -11,6 +13,7 @@ function describe(source: HTMLAnchorElement) {
   };
   set('song-status', '正在播放');
   set('song-title', `《${songName}》`);
+  set('song-credit', source.dataset.songCredits ?? '');
   set('sheet-meta', sheetSize ? `PDF，${sheetSize}` : 'PDF');
   const youtube = player?.querySelector<HTMLAnchorElement>('[data-song-link]');
   if (youtube && songYoutube) youtube.href = songYoutube;
@@ -61,8 +64,11 @@ if (search && input) {
   const items = [...document.querySelectorAll<HTMLElement>('[data-song-item]')];
   const result = document.querySelector<HTMLElement>('[data-song-result]');
   const empty = document.querySelector<HTMLElement>('[data-song-empty]');
-  // 「祢」「袮」都當成「你」，標點與空白不影響搜尋
-  const normalise = (text: string) => text.toLowerCase().replace(/[祢袮]/g, '你').replace(/[^\p{L}\p{N}]/gu, '');
+  // 「祢」「袮」都當成「你」，標點與空白不影響搜尋；兩邊都轉成簡體再比對，所以繁體、簡體都找得到
+  const normalise = (text: string) =>
+    [...text.toLowerCase().replace(/[祢袮]/g, '你').replace(/[^\p{L}\p{N}]/gu, '')]
+      .map((char) => toSimplified.get(char) ?? char)
+      .join('');
   const index = items.map((item) => normalise(item.dataset.search ?? ''));
   const filter = () => {
     const query = normalise(input.value);
@@ -84,7 +90,7 @@ const share = document.querySelector<HTMLButtonElement>('[data-share]');
 if (share) {
   const label = share.textContent;
   const canShare = matchMedia('(pointer: coarse)').matches && 'share' in navigator;
-  share.hidden = false;
+  share.removeAttribute('data-needs-js');
   share.addEventListener('click', async () => {
     const url = location.origin + location.pathname;
     try {

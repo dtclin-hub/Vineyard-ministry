@@ -7,7 +7,8 @@ import BookingPanel from '../../components/BookingPanel.astro';
 import Scripture from '../../components/Scripture.astro';
 import site from '../../data/site.json';
 import { breadcrumbSchema, faqSchema } from '../../data/content';
-import { askGatheringHref, mailTo, needsGatheringInfo } from '../../data/site';
+import EmailCopy from '../../components/EmailCopy.astro';
+import { gatherings, mailTo } from '../../data/site';
 
 export async function getStaticPaths() {
   const ministries = (await getCollection('ministries')).sort((a, b) => a.data.order - b.data.order);
@@ -19,6 +20,7 @@ export async function getStaticPaths() {
 
 const { ministry, others } = Astro.props;
 const { data } = ministry;
+const gathering = gatherings.find((item) => item.id === ministry.id);
 const { Content } = await render(ministry);
 ---
 
@@ -35,13 +37,14 @@ const { Content } = await render(ministry);
         <p class="service-eyebrow">{data.eyebrow}</p>
         <p class="lead">{data.description}</p>
         <div class="actions">
-          {needsGatheringInfo ? (
-            <a class="button" href={askGatheringHref}>詢問時間與地點</a>
+          {gathering?.complete ? (
+            <a class="button" href="#when">聚會時間與地點</a>
           ) : (
-            <a class="button" href="/visit/">查看聚會時間</a>
+            <a class="button" href={gathering?.askHref ?? mailTo(`詢問${data.title}`)}>{gathering ? `詢問${gathering.missing}` : '寫信詢問'}</a>
           )}
           <a class="text-link" href="/visit/">第一次來訪</a>
         </div>
+        {!gathering?.complete && <EmailCopy />}
       </div>
       <span class="service-glyph" aria-hidden="true">{data.glyph}</span>
     </div>
@@ -54,13 +57,20 @@ const { Content } = await render(ministry);
         <Content />
       </article>
       <aside class="service-aside" aria-label="聚會與聯絡">
-        <dl class="fact-list fact-list--stacked">
-          <div><dt>聚會時間</dt><dd>{data.when}</dd></div>
+        <dl class="fact-list fact-list--stacked" id="when">
+          <div><dt>聚會時間</dt><dd>{gathering?.when ?? data.when}</dd></div>
+          {gathering && (
+            <div><dt>聚會地點</dt><dd>
+              {gathering.where}
+              {gathering.place && gathering.mapUrl && <a href={gathering.mapUrl}>看地圖</a>}
+            </dd></div>
+          )}
           <div><dt>適合對象</dt><dd>{data.forWhom}</dd></div>
         </dl>
         <h2>還有疑問嗎？<br />歡迎與我們聊聊。</h2>
         <p>對信仰或聚會有任何問題，都歡迎寫信給我們，或在聚會後找我們談談。</p>
-        <a href={mailTo(`詢問${data.title}`)}>{site.email}</a>
+        <a class="text-link" href={mailTo(`詢問${data.title}`)}>寫信給我們</a>
+        <EmailCopy />
         {site.phoneDisplay && <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>}
       </aside>
     </div>

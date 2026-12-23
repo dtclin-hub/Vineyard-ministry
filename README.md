@@ -28,16 +28,24 @@ npm run preview  # 預覽建置結果
 | --- | --- |
 | 教會名稱、事工介紹、聚會時間、地址、電話、Email | `src/data/site.json` |
 | 信仰重點、第一次來訪的步驟、常見問題 | `src/data/content.ts`（首頁、`/beliefs/`、`/visit/` 共用） |
-| 經文 | `src/data/scripture.json`（和合本；每節只存一次，各頁引用代號） |
+| 經文 | `src/data/scripture.json`（和合本；每節只存一次，各頁引用代號；`/` 標出長句可以換行的地方，不會顯示） |
 | 各項事工（主日崇拜、查經與禱告、福音與關懷） | `src/content/ministries/*.md` |
-| 原創詩歌清單（首頁的葡萄串、`/songs/`、每首歌的頁面） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段，`slug` 是這首歌的網址（英文小寫加連字號，公開後不要改），`duration` 是影片長度（4 分 15 秒寫成 `PT4M15S`），`published` 是發布時間 |
+| 原創詩歌清單（首頁的葡萄串、`/songs/`、每首歌的頁面） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段，`slug` 是這首歌的網址（英文小寫加連字號，公開後不要改），`duration` 是影片長度（4 分 15 秒寫成 `PT4M15S`），`published` 是發布時間，`credits` 是作者（照影片說明欄填，沒寫就不要填） |
 | 敬拜譜 | PDF 放進 `public/sheets/`，再到 `src/data/songs.json` 那首歌加上 `"sheet"`、`"sheetSize"` 與 `"sheetInfo"`（調性、速度、頁數），詩歌頁會自動出現下載按鈕 |
 | 搜尋結果的標題與說明 | 事工頁：各 `.md` 的 `seoTitle`、`seoDescription`；首頁：`src/layouts/BaseLayout.astro`；詩歌頁：`src/pages/songs/index.astro` |
 | 分享到 LINE、Facebook 時的圖片 | `public/share.jpg`（1200×630） |
 | 配色與間距 | `src/styles/tokens.css` |
 | Logo | `src/assets/images/logo.png`；網站小圖示在 `public/favicon.png`、`public/apple-touch-icon.png` |
 
-`site.json` 裡聚會的 `time` 留空時，網站會請訪客來信詢問；填入後（例如 `"每週日上午 10:00"`），首頁、頁首、頁尾與各事工頁的按鈕會自動改成顯示時間。電話填入後也會自動出現。
+聚會資訊在 `site.json` 的 `gatherings`，每個聚會各自填：
+
+- `time`：例如 `"每週日上午 10:00"`
+- `place`：聚會地點，例如完整地址
+- `mapUrl`：選填，Google 地圖連結
+- `frequency`：還沒填 `time` 時先顯示的頻率
+- `id`：對應的事工頁檔名，不要改
+
+`time` 和 `place` 都填了才算完整；缺哪一項，網站就請訪客來信詢問哪一項。首頁、頁首、頁尾、`/visit/`、常見問題與事工頁都讀這裡，不用另外改。電話填入後也會自動出現。
 
 分享單首詩歌：每首歌都有自己的頁面，例如 `/songs/rejoice-always/`，頁面上有「分享這首歌」按鈕。
 
