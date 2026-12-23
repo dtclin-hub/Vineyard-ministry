@@ -57,7 +57,7 @@ const videoSchema = {
       <div class="song-page-grid">
         <SongPlayer song={song} bare />
         <div class="song-page-copy">
-          <h1 id="page-title">{song.title}</h1>
+          <h1 id="page-title">{song.display}</h1>
           {song.titleEn && <p class="hero-en" lang="en">{song.titleEn}</p>}
           {song.subtitle && <p class="lead">{song.subtitle}</p>}
           <dl class="fact-list">
@@ -87,7 +87,7 @@ const videoSchema = {
           <li>
             <a href={item.href}>
               <img src={`https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" />
-              <strong>《{item.title}》</strong>
+              <strong>《{item.display}》</strong>
               {item.titleEn ? <span class="song-en" lang="en">{item.titleEn}</span> : <span>{item.subtitle}</span>}
             </a>
           </li>

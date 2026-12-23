@@ -57,6 +57,7 @@ export const visitFaqs: FaqItem[] = [
   {
     question: '葡萄園事工教會屬於哪個宗派？',
     answer: '我們是獨立教會，不隸屬於國際的 Vineyard（葡萄園）教會運動。我們以聖經真理為根基，傳講耶穌基督十字架的救恩，信仰立場可以看「我們的信仰」。',
+    link: { text: '我們的信仰', href: '/beliefs/' },
   },
   {
     question: '其他教會可以使用你們的敬拜譜嗎？',
@@ -65,6 +66,7 @@ export const visitFaqs: FaqItem[] = [
   {
     question: '我想更認識耶穌，可以怎麼開始？',
     answer: '可以從讀聖經開始，也可以先看看我們的信仰與相關經文。讀到不明白的地方，歡迎寫信問我們。',
+    link: { text: '我們的信仰與相關經文', href: '/beliefs/' },
   },
 ];
 
@@ -75,7 +77,7 @@ export const gatheringFaq = (id: string): FaqItem[] => {
   const open = openGatherings.find((entry) => entry.id === id);
   return [{
     question: `現在可以參加${item.name}嗎？`,
-    answer: open ? `可以，歡迎你來。時間：${open.time}，地點：${open.place}。` : `${item.name}${noGathering}。你可以先在網站上聽詩歌，有問題或需要代禱，歡迎寫信給我們。`,
+    answer: open ? `可以，歡迎你來。時間：${open.time}，地點：${open.place}。` : `目前沒有實體的${item.name}。你可以先在網站上聽詩歌，有問題或需要代禱，歡迎寫信給我們。`,
   }];
 };
 

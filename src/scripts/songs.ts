@@ -37,7 +37,7 @@ function play(source: HTMLAnchorElement) {
   if (!frame || !songId) return;
   const iframe = document.createElement('iframe');
   iframe.src = `https://www.youtube-nocookie.com/embed/${songId}?rel=0&autoplay=1`;
-  iframe.title = `《${songName}》葡萄園原創詩歌`;
+  iframe.title = `《${songName?.replace('\u200b', '')}》葡萄園原創詩歌`;
   iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   iframe.allowFullscreen = true;

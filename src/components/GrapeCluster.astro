@@ -38,7 +38,7 @@ const spots = rows.flatMap((count, row) =>
           <a
             href={song.href}
             data-grape
-            data-title={song.title}
+            data-title={song.display}
             data-sub={song.titleEn ?? song.subtitle ?? ''}
             data-meta={`${song.date}，${song.length}`}
             aria-current={index === 0 ? 'true' : undefined}
@@ -51,7 +51,7 @@ const spots = rows.flatMap((count, row) =>
     </ul>
   </div>
   <div class="cluster-info">
-    <p class="cluster-title" data-cluster-title>《{latest.title}》</p>
+    <p class="cluster-title" data-cluster-title>《{latest.display}》</p>
     <p class="cluster-sub" data-cluster-sub>{latest.titleEn ?? latest.subtitle}</p>
     <p class="cluster-meta" data-cluster-meta>{latest.date}，{latest.length}</p>
     <a class="button" href={latest.href} data-cluster-link>聽這首詩歌</a>

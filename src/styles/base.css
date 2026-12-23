@@ -6,7 +6,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--fo
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-synthesis: none; line-height: 1.22; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-h1 { font-size: var(--text-display); }
+/* 12.2vw：320px 寬時一行仍放得下七個字 */
+h1 { font-size: min(var(--text-display), 12.2vw); }
 h2 { font-size: var(--text-section); }
 h3 { font-size: var(--text-title); line-height: 1.35; }
 p { margin: 0; text-wrap: pretty; }

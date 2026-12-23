@@ -1,7 +1,7 @@
 ---
 // 教會現況：有沒有實體聚會、在哪裡、用什麼語言。聚會資料填在 src/data/site.json
 import site from '../data/site.json';
-import { openGatherings } from '../data/site';
+import { hasGathering, openGatherings } from '../data/site';
 
 interface Props {
   /** 只列這一個聚會（事工頁用） */
@@ -11,6 +11,8 @@ interface Props {
 
 const { only, stacked = false } = Astro.props;
 const list = only ? openGatherings.filter((item) => item.id === only) : openGatherings;
+// 別的聚會已經開始時，只說這一個沒有，才不會前後矛盾
+const emptyLabel = (hasGathering && site.gatherings.find((item) => item.id === only)?.name) || '實體聚會';
 ---
 
 <dl class:list={['fact-list', stacked && 'fact-list--stacked']}>
@@ -24,7 +26,7 @@ const list = only ? openGatherings.filter((item) => item.id === only) : openGath
       </dd>
     </div>
   ))}
-  {list.length === 0 && <div><dt>實體聚會</dt><dd>目前沒有</dd></div>}
+  {list.length === 0 && <div><dt>{emptyLabel}</dt><dd>目前沒有</dd></div>}
   <div><dt>所在城市</dt><dd>{site.city}</dd></div>
   <div><dt>使用語言</dt><dd>{site.language}</dd></div>
 </dl>

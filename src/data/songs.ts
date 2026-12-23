@@ -13,6 +13,8 @@ export interface Song {
   sheetSize?: string;
   /** 樂譜上寫的調性、速度與頁數 */
   sheetInfo?: string;
+  /** 歌名太長要換行時，在 / 的地方換；沒填就盡量不換行 */
+  titleBreak?: string;
   /** 作者：[分工, 姓名]，照該影片說明欄填；影片沒寫就不要填 */
   credits?: Array<[role: string, name: string]>;
   /** 影片長度，ISO 8601，例如 PT4M15S */
@@ -34,6 +36,8 @@ export const songs = (data.songs as unknown as Song[]).map((song) => {
       new Date(song.published),
     ),
     sheetFile: sheetInfo(song),
+    /** 畫面上顯示的歌名：換行點是看不見的零寬空格 */
+    display: (song.titleBreak ?? song.title).replaceAll('/', '\u200b'),
     creditLine: song.credits?.map(([role, name]) => `${role}：${name}`).join('，') ?? '',
   };
 });

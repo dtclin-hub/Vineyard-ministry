@@ -5,12 +5,12 @@ import { songs } from '../data/songs';
 {/* 封面按鈕在本頁播放；歌名連到那首歌自己的頁面 */}
 <ul class="song-grid">
   {songs.map((song) => (
-    <li data-song-item data-search={[song.title, song.titleEn, song.subtitle].filter(Boolean).join(' ')}>
+    <li data-song-item data-search={[song.title, song.titleEn, song.subtitle, ...(song.credits ?? []).map(([, name]) => name)].filter(Boolean).join(' ')}>
       <a
         class="song-cover"
         href={song.href}
         data-song-id={song.id}
-        data-song-name={song.title}
+        data-song-name={song.display}
         data-song-youtube={song.youtube}
         data-song-credits={song.creditLine}
         data-sheet-href={song.sheetFile?.href}
@@ -24,7 +24,7 @@ import { songs } from '../data/songs';
         </span>
       </a>
       <div class="song-meta">
-        <h3><a href={song.href}>《{song.title}》</a></h3>
+        <h3><a href={song.href}>《{song.display}》</a></h3>
         {song.titleEn && <p class="song-en" lang="en">{song.titleEn}</p>}
         {song.subtitle && <p class="song-sub">{song.subtitle}</p>}
         <p class="song-sub">{song.length}{song.sheetFile && '，附敬拜譜'}</p>

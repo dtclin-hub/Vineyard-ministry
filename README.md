@@ -30,7 +30,7 @@ npm run preview  # 預覽建置結果
 | 信仰重點、「現在就可以開始」的項目、常見問題 | `src/data/content.ts`（首頁、`/beliefs/`、`/visit/` 共用） |
 | 經文 | `src/data/scripture.json`（和合本；每節只存一次，各頁引用代號；`/` 標出長句可以換行的地方，不會顯示） |
 | 各項事工（主日崇拜、查經與禱告、福音與關懷） | `src/content/ministries/*.md` |
-| 原創詩歌清單（首頁的葡萄串、`/songs/`、每首歌的頁面） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段，`slug` 是這首歌的網址（英文小寫加連字號，公開後不要改），`duration` 是影片長度（4 分 15 秒寫成 `PT4M15S`），`published` 是發布時間，`credits` 是作者（照影片說明欄填，沒寫就不要填） |
+| 原創詩歌清單（首頁的葡萄串、`/songs/`、每首歌的頁面） | `src/data/songs.json`：新歌加在最上面，`id` 是 YouTube 網址 `watch?v=` 後面那段，`slug` 是這首歌的網址（英文小寫加連字號，公開後不要改），`duration` 是影片長度（4 分 15 秒寫成 `PT4M15S`），`published` 是發布時間，`credits` 是作者（照影片說明欄填，沒寫就不要填），`titleBreak` 選填，用 `/` 標出歌名太長時可以換行的地方 |
 | 敬拜譜 | PDF 放進 `public/sheets/`，再到 `src/data/songs.json` 那首歌加上 `"sheet"`、`"sheetSize"` 與 `"sheetInfo"`（調性、速度、頁數），詩歌頁會自動出現下載按鈕 |
 | 搜尋結果的標題與說明 | 事工頁：各 `.md` 的 `seoTitle`、`seoDescription`；首頁：`src/layouts/BaseLayout.astro`；詩歌頁：`src/pages/songs/index.astro` |
 | 分享到 LINE、Facebook 時的圖片 | `public/share.jpg`（1200×630） |

@@ -35,4 +35,6 @@ export interface Gathering {
 export interface FaqItem {
   question: string;
   answer: string;
+  /** 選填：把答案裡的這段文字變成連結 */
+  link?: { text: string; href: string };
 }
